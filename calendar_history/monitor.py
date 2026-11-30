@@ -32,8 +32,35 @@ def run_all(module):
         raise RuntimeError(f"Не завершены экскурсии: {failed}")
 
 
+def capacity_reductions(previous, current):
+    """Infer a shared limit cut from matching times on >=3 distinct dates.
+
+    Each call belongs to one tour and one pair of consecutive measurements.
+    Missing/new slots never vote. A larger drop retains its excess as sales.
+    """
+    votes = {}
+    for key, slot in current.items():
+        old = previous.get(key)
+        if old is None:
+            continue
+        decrease = old['available'] - slot['available']
+        if decrease > 0:
+            votes.setdefault(key[11:], {}).setdefault(decrease, set()).add(key[:10])
+    cuts = {}
+    for time, decreases in votes.items():
+        candidates = [(len(days), decrease) for decrease, days in decreases.items()
+                      if len(days) >= 3]
+        if candidates:
+            # Prefer the most widely repeated cut, then the smaller correction.
+            cuts[time] = max(candidates, key=lambda item: (item[0], -item[1]))[1]
+    return {key: cuts[key[11:]] for key, slot in current.items()
+            if key in previous and key[11:] in cuts
+            and previous[key]['available'] - slot['available'] >= cuts[key[11:]]}
+
+
 def build_rows(snapshots, *, intervals=False):
     baselines, last_available, rows = {}, {}, []
+    corrections = {}
     previous = {}
     previous_day = None
     expired = set()
@@ -43,8 +70,10 @@ def build_rows(snapshots, *, intervals=False):
         observed = snapshot.get('observation_id', day) if intervals else day
         current = {s['key']: s for s in snapshot['slots']}
         yesterday = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+        reductions = capacity_reductions(previous, current)
         for key, slot in current.items():
             baselines.setdefault(key, (observed, slot['available']))
+            corrections[key] = corrections.get(key, 0) + reductions.get(key, 0)
             last_available[key] = slot['available']
         # Keep absent departures explicitly unknown, and all historical rows forever.
         for key in sorted(baselines):
@@ -53,11 +82,12 @@ def build_rows(snapshots, *, intervals=False):
                     continue
                 # Finalize once even if no observation was made on departure day.
                 expired.add(key)
-            first_day, initial = baselines[key]
+            first_day, original_initial = baselines[key]
+            initial = original_initial - corrections.get(key, 0)
             slot = current.get(key) if key[:10] >= day else None
             available = slot['available'] if slot else None
             old = previous.get(key)
-            daily = (old['available'] - available
+            daily = (old['available'] - available - reductions.get(key, 0)
                      if old and slot and (intervals or previous_day == yesterday) else None)
             rows.append({'observed': observed, 'departure': key[:10], 'time': key[11:],
                          'first_seen': first_day, 'initial': initial, 'remaining': available,
@@ -179,3 +209,4 @@ if __name__ == '__main__':
     except Exception:
         print('Задача 3 не завершена; см. status.json и журнал календаря.')
         sys.exit(1)
+

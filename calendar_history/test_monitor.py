@@ -14,6 +14,57 @@ def snap(day, counts):
 
 
 class HistoryTests(unittest.TestCase):
+    def test_mass_limit_cut_rebases_and_preserves_sales(self):
+        dates = ['2026-12-02', '2026-12-03', '2026-12-05', '2026-12-06']
+        snapshots = [snap('2026-11-27', dict.fromkeys(dates, 14)),
+                     snap('2026-11-28', dict.fromkeys(dates, 12)),
+                     snap('2026-11-29', dict.fromkeys(dates, 6)),
+                     snap('2026-11-30', {d: 5 if d == dates[0] else 6 for d in dates})]
+        # The earlier 2-place cut also meets the rule, so use a single-date sale.
+        snapshots[0]['slots'][0]['available'] = 15
+        snapshots[0]['slots'] = snapshots[0]['slots'][:1]
+        rows = build_rows(snapshots, intervals=True)
+        cut = [r for r in rows if r['observed'] == '2026-11-29']
+        self.assertEqual([r['daily_decrease'] for r in cut], [0, 0, 0, 0])
+        self.assertEqual([r['total_decrease'] for r in cut], [3, 0, 0, 0])
+        self.assertEqual([r['initial'] for r in cut], [9, 6, 6, 6])
+        latest = [r for r in rows if r['observed'] == '2026-11-30']
+        self.assertEqual(latest[0]['daily_decrease'], 1)
+        self.assertEqual(latest[0]['total_decrease'], 4)
+
+    def test_three_dates_cut_with_extra_sales_and_new_or_missing_slots(self):
+        dates = ['2026-12-02', '2026-12-03', '2026-12-05', '2026-12-06']
+        before = dict.fromkeys(dates, 12)
+        after = dict.fromkeys(dates, 6)
+        after[dates[-1]] = 4
+        after['2026-12-07'] = 6
+        rows = build_rows([snap('2026-11-29', before), snap('2026-11-30', after)])
+        latest = [r for r in rows if r['observed'] == '2026-11-30']
+        self.assertEqual([r['daily_decrease'] for r in latest], [0, 0, 0, 2, None])
+        self.assertEqual([r['total_decrease'] for r in latest], [0, 0, 0, 2, 0])
+
+    def test_two_dates_and_different_decreases_still_count(self):
+        dates = ['2026-12-02', '2026-12-03', '2026-12-05']
+        rows = build_rows([snap('2026-11-29', dict.fromkeys(dates, 12)),
+                           snap('2026-11-30', dict(zip(dates, [6, 6, 5])))])
+        self.assertEqual([r['daily_decrease'] for r in rows[-3:]], [6, 6, 7])
+
+    def test_three_times_on_one_date_do_not_trigger_limit_cut(self):
+        def observation(day, count):
+            return {'date_from': day, 'slots': [
+                {'key': '2026-12-02T' + time, 'available': count}
+                for time in ['05:00', '06:00', '07:00']]}
+        rows = build_rows([observation('2026-11-29', 12), observation('2026-11-30', 6)])
+        self.assertEqual([r['daily_decrease'] for r in rows[-3:]], [6, 6, 6])
+
+    def test_repeated_cuts_and_closure_keep_corrected_total(self):
+        dates = ['2026-12-02', '2026-12-03', '2026-12-05']
+        rows = build_rows([snap(day, dict.fromkeys(dates, count)) for day, count in
+                           [('2026-11-27', 12), ('2026-11-28', 6), ('2026-11-29', 4)]]
+                          + [snap('2026-11-30', {})])
+        self.assertEqual([r['total_decrease'] for r in rows], [0] * 12)
+        self.assertEqual([r['final_remaining'] for r in rows[-3:]], [4, 4, 4])
+
     def test_new_tail_baseline_zero_increases_and_missing(self):
         rows = build_rows([snap('2026-10-26', {'2027-04-25': 12}),
                            snap('2026-10-27', {'2027-04-25': 6, '2027-04-26': 19}),
@@ -66,3 +117,4 @@ class HistoryTests(unittest.TestCase):
             run(Path(tmp), now, collector, sender)
             self.assertEqual(collector.call_count, 1)
             self.assertEqual(sender.call_count, 1)
+

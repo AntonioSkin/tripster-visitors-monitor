@@ -20,6 +20,18 @@ def history(before, after):
 
 
 class JointTests(unittest.TestCase):
+    def test_mass_cut_is_not_reported_as_sales_or_changes(self):
+        from calendar_history.combined import changed_departures
+        snapshots = [{'date_from': day, 'slots': [
+            {'key': f'2026-12-{departure:02}T08:00', 'available': count}
+            for departure in (2, 3, 5)]}
+            for day, count in [('2026-11-29', 12), ('2026-11-30', 6)]]
+        rows = merge_rows([build_rows(snapshots)], '2026-11-30')
+        current = {'yulia': rows, 'dmitry': []}
+        self.assertEqual(changed_departures(current), [])
+        self.assertEqual([r['total'] for r in rows], [0, 0, 0])
+        self.assertNotIn('продано', report_text(current))
+
     def test_closed_time_and_guide_totals(self):
         yulia = merge_rows([history([('08:00',12),('09:00',12)], [('08:00',7)])], '2026-10-28')
         dmitry = merge_rows([history([('08:00',12)], [('08:00',9)])], '2026-10-28')
@@ -301,3 +313,4 @@ class ClosureHistoryTests(unittest.TestCase):
         self.assertEqual(rows[-1]['final_remaining'], 9)
         self.assertEqual(rows[-1]['total_decrease'], 3)
         self.assertIsNone(rows[-1]['daily_decrease'])
+
