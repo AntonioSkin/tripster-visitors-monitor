@@ -1,16 +1,10 @@
 {
   "experience_id": 53900,
-  "checked_at": "2026-12-01T21:51:08+05:00",
+  "checked_at": "2026-12-01T22:31:57+05:00",
   "timezone": "Asia/Aqtau",
   "date_from": "2026-12-01",
   "date_to": "2026-12-30",
   "slots": [
-    {
-      "key": "2026-12-02T05:30",
-      "date": "2026-12-02",
-      "time": "05:30",
-      "available": 6
-    },
     {
       "key": "2026-12-03T05:30",
       "date": "2026-12-03",
@@ -176,6 +170,7 @@
   ],
   "dates_without_slots": [
     "2026-12-01",
+    "2026-12-02",
     "2026-12-04"
   ],
   "source": "https://experience.tripster.ru/api/web/v1/experiences/53900/schedule/"
