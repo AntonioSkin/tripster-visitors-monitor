@@ -3,7 +3,9 @@
   "digest": "bc62a8e2f2a0777b1c5b77f166d86bf4b03466015d84a5482085ec90a23b3ba2",
   "messages": [
     {
-      "status": "reserved"
+      "status": "sent",
+      "message_id": 632,
+      "sent_at": "2026-12-03T11:26:50.534210+00:00"
     }
   ]
 }
