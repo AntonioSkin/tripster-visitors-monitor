@@ -1,0 +1,39 @@
+import unittest
+from datetime import datetime
+from monthly_reports.monitor import reports, snapshot, count_from_text, due, TZ
+
+
+class MonthlyTests(unittest.TestCase):
+    def test_approved_december_report(self):
+        a, b = reports(snapshot('current'), snapshot('old'))
+        self.assertIn('Антон — 6094 (+55)', a)
+        self.assertIn('Всего — 18 483 (+223)', a)
+        self.assertIn('=14 119 (+146)', b)
+        self.assertIn('=6028 (+93)', b)
+        self.assertIn('Наша доля 42% за интервал', b)
+        self.assertNotIn('Ерсыдык', b)
+        self.assertEqual(len(snapshot('current')['tours']), 20)
+        self.assertEqual(len(snapshot('current')['guides']), 19)
+
+    def test_next_report_uses_previous_snapshot_not_november(self):
+        previous = snapshot('current')
+        current = snapshot('current'); current['date'] = '2027-01-01'
+        current['tours']['51584'] += 10; current['guides']['Антон'] += 10
+        a, b = reports(current, previous)
+        self.assertIn('Антон — 6104 (+10)', a)
+        self.assertIn('Наша доля 100%', b)
+
+    def test_zero_denominator(self):
+        _, b = reports(snapshot('current'), snapshot('current'))
+        self.assertIn('Наша доля не рассчитывается', b)
+
+    def test_profile_count_and_missing(self):
+        self.assertEqual(count_from_text('952 отзыва\n8\u2009850 посетили\n3 года'), 8850)
+        with self.assertRaises(ValueError):
+            count_from_text('Пока нет данных')
+
+    def test_local_monthly_gate_and_receipt(self):
+        self.assertFalse(due(datetime(2027,1,1,11,59,tzinfo=TZ), None))
+        self.assertTrue(due(datetime(2027,1,1,12,tzinfo=TZ), None))
+        self.assertFalse(due(datetime(2027,1,1,12,tzinfo=TZ), {'ok': True}))
+        self.assertFalse(due(datetime(2027,1,2,12,tzinfo=TZ), None))

@@ -1,0 +1,176 @@
+"""Task 8: monthly live counters, immutable snapshots and two Telegram reports."""
+import json
+import os
+import re
+import sys
+from datetime import date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from monthly_reports.store import GitHubStore
+from monthly_reports.deliver import deliver, request_json
+
+ROOT = Path(__file__).resolve().parents[1]
+TZ = ZoneInfo('Asia/Almaty')
+CONFIG = json.loads((ROOT / 'monthly_reports/config.json').read_text())
+
+
+def snapshot(which):
+    return {'date': '2026-12-03' if which == 'current' else '2026-11-01',
+            'tours': {str(t['id']): t[which] for t in CONFIG['tours']},
+            'guides': {g['name']: g[which] for g in CONFIG['guides']},
+            'source': 'User-approved baseline from live public pages and supplied November screenshots'}
+
+
+def reports(current, previous):
+    d = date.fromisoformat(current['date'])
+    days = (d - date.fromisoformat(previous['date'])).days
+    lines = [d.strftime('%d.%m.%Y'), '', 'ВСЕ ЛОКАЦИИ отдельно', '']
+    for t in CONFIG['tours']:
+        key = str(t['id']); n = current['tours'][key]; old = previous['tours'][key]
+        lines.append(f"{t['name']} — {n} ({n-old:+d})")
+    total = sum(current['tours'].values()); old = sum(previous['tours'].values())
+    lines += ['', f'Всего — {total:,} ({total-old:+d}).'.replace(',', ' ')]
+    lines += ['', 'Прирост относительно ' + date.fromisoformat(previous['date']).strftime('%d.%m.%Y') + '.']
+    first = '\n'.join(lines)
+    a, b = current['guides'], previous['guides']
+    ours = ['Антон', 'Кристина', 'Яна', 'Фил']; rivals = ['Юля', 'Дима']
+    def delta(names):
+        return sum(a[n]-b[n] for n in names)
+    lines = [d.strftime('%d.%m') + f' (за {days} дня)', '', 'Антон и Крис и Яна и Фил',
+             ' + '.join(str(a[n]) for n in ours),
+             f"={sum(a[n] for n in ours):,} ({delta(ours):+d})".replace(',', ' '),
+             'Юля и Дима ' + ' + '.join(str(a[n]) for n in rivals),
+             f"={sum(a[n] for n in rivals)} ({delta(rivals):+d})"]
+    for g in CONFIG['guides'][6:]:
+        n = g['name']; lines.append(f'{n} {a[n]} ({a[n]-b[n]:+d})')
+    denominator = sum(a[n]-b[n] for n in a)
+    share = str(round(100*delta(ours)/denominator)) + '%' if denominator > 0 else 'не рассчитывается'
+    lines += ['', f'Наша доля {share} за интервал']
+    return [first, '\n'.join(lines)]
+
+
+def count_from_text(text):
+    matches = re.findall(r'(?<!\d)(\d[\d\s\u00a0\u2009\u202f]*)\s+посетил(?:и|а)?\b', text)
+    if not matches:
+        raise ValueError('Guide visitor count missing')
+    return int(re.sub(r'\s', '', matches[0]))
+
+
+def collect_live():
+    from playwright.sync_api import sync_playwright
+    from monitor import collect
+    evidence = {'tours': {}, 'guides': {}}
+    counts, guides = {}, {}
+    resolved = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(locale='ru-RU', extra_http_headers={'Cache-Control': 'no-cache'})
+        for tour in CONFIG['tours']:
+            result = collect(page, dict(tour, name=tour['name']))
+            if result['status'] != 'ok':
+                raise RuntimeError(f"Tour {tour['id']}: collection incomplete")
+            counts[str(tour['id'])] = result['visitors']
+            evidence['tours'][str(tour['id'])] = result
+            # Resolve the organizer's stable profile, not recommended other guides.
+            for g in CONFIG['guides']:
+                if g['tour'] != tour['id'] or g['id'] is not None:
+                    continue
+                label = {'Мадина': 'Мадина', 'Фил': 'Фил', 'Алибек': 'Алибек'}[g['name']]
+                links = page.get_by_role('link', name=label, exact=True)
+                hrefs = {a.get_attribute('href') for a in links.all()}
+                urls = {re.search(r'/guide/(\d+)/', h).group(1) for h in hrefs if h and re.search(r'/guide/(\d+)/', h)}
+                if len(urls) != 1:
+                    raise ValueError('Organizer profile ambiguous: ' + label)
+                resolved[label] = int(urls.pop())
+            print('Read tour', tour['id'], result['visitors'], flush=True)
+        # Alibek is not in the excursion sample; resolve from his established tour.
+        for g in CONFIG['guides']:
+            gid = g['id'] or resolved.get(g['name'])
+            if gid is None:
+                page.goto(f"https://experience.tripster.ru/experience/{g['tour']}/", wait_until='networkidle')
+                hrefs = {a.get_attribute('href') for a in page.get_by_role('link', name=g['name'], exact=True).all()}
+                gids = {int(re.search(r'/guide/(\d+)/', h).group(1)) for h in hrefs if h and re.search(r'/guide/(\d+)/', h)}
+                if len(gids) != 1:
+                    raise ValueError('Missing unique guide: ' + g['name'])
+                gid = gids.pop()
+            url = f'https://experience.tripster.ru/guide/{gid}/'
+            page.goto(url, wait_until='networkidle', timeout=45000)
+            page.get_by_role('heading', level=1).wait_for(timeout=15000)
+            body = page.locator('body').inner_text()
+            count = count_from_text(body)
+            guides[g['name']] = count
+            evidence['guides'][g['name']] = {'id': gid, 'url': url, 'visitors': count,
+                'checked_at': datetime.now(TZ).isoformat()}
+            if g['name'] == 'Асем' and counts['117366'] == 0:
+                # Only use the agreed exception while her profile still lists one tour.
+                links = page.locator('a[href*="/experience/"]').all()
+                tour_ids = {int(m.group(1)) for a in links
+                    if (m := re.search(r'/experience/(\d+)/', a.get_attribute('href') or ''))}
+                if tour_ids != {117366}:
+                    raise ValueError('Asem no longer has exactly one excursion')
+                counts['117366'] = count
+                evidence['tours']['117366']['override'] = {'reason': 'single-excursion Asem profile', 'source': url}
+            print('Read guide', g['name'], count, flush=True)
+        browser.close()
+    return {'date': datetime.now(TZ).date().isoformat(), 'checked_at': datetime.now(TZ).isoformat(),
+            'tours': counts, 'guides': guides, 'evidence': evidence}
+
+
+def due(now, completed):
+    return now.day == 1 and now.hour >= 12 and completed is None
+
+
+def run(mode=None):
+    now = datetime.now(TZ); month = now.strftime('%Y-%m')
+    store = GitHubStore()
+    if mode == 'test':
+        current, previous = snapshot('current'), snapshot('old')
+        key = '2026-12-03-test'
+    elif mode == 'check':
+        current = collect_live()
+        path = 'data/monthly/validation/' + os.environ['GITHUB_RUN_ID'] + '.json'
+        store.write(path, current)
+        print('Live collection validated; no Telegram delivery and no baseline change.')
+        return
+    else:
+        completed, _ = store.read(f'data/monthly/completed/{month}.json')
+        if not due(now, completed):
+            print('Task 8 not due or already complete.'); return
+        key = month
+        pending, _ = store.read(f'data/monthly/pending/{key}.json')
+        previous, _ = store.read('data/monthly/latest.json')
+        if previous is None:
+            raise ValueError('Previous successful baseline missing')
+        if pending:
+            current, previous = pending['current'], pending['previous']
+        else:
+            current = collect_live()
+            store.write(f'data/monthly/pending/{key}.json', {'current': current, 'previous': previous})
+    payload = {'id': key, 'messages': reports(current, previous)}
+    path = f'data/monthly/deliveries/{key}.json'
+    receipt = deliver(payload, lambda: store.read(path),
+                      lambda value, sha: store.write(path, value, sha), send)
+    store.write(f'data/monthly/measurements/{key}.json', {'current': current, 'previous_date': previous['date'],
+                                                            'reports': payload['messages']}) if store.read(f'data/monthly/measurements/{key}.json')[0] is None else None
+    if mode != 'test':
+        _, sha = store.read('data/monthly/latest.json')
+        store.write('data/monthly/latest.json', current, sha)
+        completed = {'ok': True, 'month': month, 'completed_at': datetime.now(TZ).isoformat(),
+                     'delivery_complete': True, 'reports': len(receipt['messages'])}
+        store.write(f'data/monthly/completed/{month}.json', completed)
+    print('Task 8: both reports confirmed by Telegram; receipts saved.')
+
+
+def send(text):
+    return request_json('https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage',
+                        {'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': text,
+                         'link_preview_options': {'is_disabled': True}}, {'Content-Type': 'application/json'})
+
+
+if __name__ == '__main__':
+    try:
+        run(os.environ.get('MONTHLY_MODE') or None)
+    except Exception as exc:
+        # URLs in network exceptions may contain bot tokens; log only the type.
+        print('Task 8 incomplete:', type(exc).__name__, flush=True)
+        sys.exit(1)

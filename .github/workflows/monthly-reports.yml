@@ -1,0 +1,69 @@
+name: Task 8 monthly tourist counters
+run-name: ${{ inputs.watchdog_request_id && format('tripster-recovery:{0}', inputs.watchdog_request_id) || 'Task 8 monthly tourist counters' }}
+on:
+  schedule:
+    # 12:00 Asia/Almaty (UTC+5), first day of each month. Retries are receipt-gated.
+    - cron: '0,20,40 7-12 1 * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: scheduled, test approved December reports, or check live collection without sending
+        type: choice
+        options: [scheduled, test, check]
+        default: scheduled
+      watchdog_request_id:
+        description: Optional recovery correlation ID
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'monthly_reports/**'
+      - '.github/workflows/monthly-reports.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tripster-task-8
+  queue: max
+  cancel-in-progress: false
+jobs:
+  monthly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MONTHLY_MODE: ${{ inputs.mode == 'test' && 'test' || inputs.mode == 'check' && 'check' || github.event_name == 'push' && contains(github.event.head_commit.message, '[monthly-test]') && 'test' || github.event_name == 'push' && contains(github.event.head_commit.message, '[monthly-live-check]') && 'check' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test counters, reports, schedule and delivery safety
+        run: python -m unittest monthly_reports.test_monitor monthly_reports.test_deliver -v
+      - name: Check monthly execution gate
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import datetime
+          from monthly_reports.monitor import due, TZ
+          now = datetime.now(TZ)
+          active = bool(os.environ['MONTHLY_MODE']) or (os.environ['EVENT_NAME'] != 'push' and due(now, None))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'active={str(active).lower()}\n')
+          PY
+      - name: Install collection browser
+        if: steps.gate.outputs.active == 'true' && env.MONTHLY_MODE != 'test'
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Collect, persist and deliver task 8
+        if: steps.gate.outputs.active == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m monthly_reports.monitor
