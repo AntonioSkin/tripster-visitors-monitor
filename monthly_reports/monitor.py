@@ -113,7 +113,13 @@ def collect_live():
             page.get_by_role('heading', level=1).wait_for(timeout=15000)
             page.get_by_text(re.compile(r'посетил')).first.wait_for(state='visible', timeout=20000)
             body = page.locator('body').inner_text()
-            count = count_from_text(body)
+            try:
+                count = count_from_text(body)
+            except ValueError:
+                print('Counter snippets:', re.findall(r'.{0,25}посетил.{0,25}', body)[:3], flush=True)
+                badge = page.get_by_text(re.compile(r'посетил')).first
+                print('Counter badge:', repr(badge.inner_text()[:80]), flush=True)
+                raise
             guides[g['name']] = count
             evidence['guides'][g['name']] = {'id': gid, 'url': url, 'visitors': count,
                 'checked_at': datetime.now(TZ).isoformat()}
