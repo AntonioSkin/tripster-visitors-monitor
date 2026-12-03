@@ -1,0 +1,367 @@
+{
+  "date": "2026-12-03",
+  "checked_at": "2026-12-03T16:43:21.730626+05:00",
+  "tours": {
+    "51584": 6094,
+    "51691": 2775,
+    "51192": 2162,
+    "83542": 1345,
+    "57434": 1346,
+    "48882": 953,
+    "47186": 748,
+    "35886": 667,
+    "96862": 474,
+    "54971": 421,
+    "58568": 418,
+    "51419": 392,
+    "80259": 174,
+    "55575": 164,
+    "85543": 163,
+    "73464": 92,
+    "53900": 55,
+    "120781": 27,
+    "103689": 7,
+    "117366": 6
+  },
+  "guides": {
+    "Антон": 8850,
+    "Кристина": 3893,
+    "Яна": 1354,
+    "Фил": 22,
+    "Юля": 3802,
+    "Дима": 2226,
+    "Светлана": 1672,
+    "Алексей": 1267,
+    "Даулет": 583,
+    "Рустем": 570,
+    "Гульзат": 358,
+    "Татьяна": 270,
+    "Малик": 220,
+    "Бауыржан": 174,
+    "Куаныш": 401,
+    "Кирилл ДжипТрип": 107,
+    "Алибек": 32,
+    "Мадина": 27,
+    "Асем": 6
+  },
+  "evidence": {
+    "tours": {
+      "51584": {
+        "id": 51584,
+        "name": "Антон",
+        "url": "https://experience.tripster.ru/experience/51584/",
+        "visitors": 6094,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/51584/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:02+05:00"
+      },
+      "51691": {
+        "id": 51691,
+        "name": "Кристина",
+        "url": "https://experience.tripster.ru/experience/51691/",
+        "visitors": 2775,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/51691/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:03+05:00"
+      },
+      "51192": {
+        "id": 51192,
+        "name": "Юля",
+        "url": "https://experience.tripster.ru/experience/51192/",
+        "visitors": 2162,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/51192/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:04+05:00"
+      },
+      "83542": {
+        "id": 83542,
+        "name": "Яна",
+        "url": "https://experience.tripster.ru/experience/83542/",
+        "visitors": 1345,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/83542/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:05+05:00"
+      },
+      "57434": {
+        "id": 57434,
+        "name": "Дима",
+        "url": "https://experience.tripster.ru/experience/57434/",
+        "visitors": 1346,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/57434/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:06+05:00"
+      },
+      "48882": {
+        "id": 48882,
+        "name": "Антон Комфорт",
+        "url": "https://experience.tripster.ru/experience/48882/",
+        "visitors": 953,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/48882/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:07+05:00"
+      },
+      "47186": {
+        "id": 47186,
+        "name": "Антон Кольсай",
+        "url": "https://experience.tripster.ru/experience/47186/",
+        "visitors": 748,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/47186/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:08+05:00"
+      },
+      "35886": {
+        "id": 35886,
+        "name": "Светлана инд",
+        "url": "https://experience.tripster.ru/experience/35886/",
+        "visitors": 667,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/35886/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:09+05:00"
+      },
+      "96862": {
+        "id": 96862,
+        "name": "Юля ККЧ комфорт",
+        "url": "https://experience.tripster.ru/experience/96862/",
+        "visitors": 474,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/96862/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:10+05:00"
+      },
+      "54971": {
+        "id": 54971,
+        "name": "Дима Каинды",
+        "url": "https://experience.tripster.ru/experience/54971/",
+        "visitors": 421,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/54971/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:11+05:00"
+      },
+      "58568": {
+        "id": 58568,
+        "name": "Юля инд",
+        "url": "https://experience.tripster.ru/experience/58568/",
+        "visitors": 418,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/58568/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:13+05:00"
+      },
+      "51419": {
+        "id": 51419,
+        "name": "Кристина инд",
+        "url": "https://experience.tripster.ru/experience/51419/",
+        "visitors": 392,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/51419/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:14+05:00"
+      },
+      "80259": {
+        "id": 80259,
+        "name": "Бауыржан",
+        "url": "https://experience.tripster.ru/experience/80259/",
+        "visitors": 174,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/80259/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:15+05:00"
+      },
+      "55575": {
+        "id": 55575,
+        "name": "Дима ККЧ фото",
+        "url": "https://experience.tripster.ru/experience/55575/",
+        "visitors": 164,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/55575/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:16+05:00"
+      },
+      "85543": {
+        "id": 85543,
+        "name": "Дмитрий Цветущий",
+        "url": "https://experience.tripster.ru/experience/85543/",
+        "visitors": 163,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/85543/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:17+05:00"
+      },
+      "73464": {
+        "id": 73464,
+        "name": "Куаныш Панда",
+        "url": "https://experience.tripster.ru/experience/73464/",
+        "visitors": 92,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/73464/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:18+05:00"
+      },
+      "53900": {
+        "id": 53900,
+        "name": "Юля Кольсай",
+        "url": "https://experience.tripster.ru/experience/53900/",
+        "visitors": 55,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/53900/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:19+05:00"
+      },
+      "120781": {
+        "id": 120781,
+        "name": "Мадина Кольсай",
+        "url": "https://experience.tripster.ru/experience/120781/",
+        "visitors": 27,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/120781/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:21+05:00"
+      },
+      "103689": {
+        "id": 103689,
+        "name": "Фил ККЧ",
+        "url": "https://experience.tripster.ru/experience/103689/",
+        "visitors": 7,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/103689/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:22+05:00"
+      },
+      "117366": {
+        "id": 117366,
+        "name": "Асем",
+        "url": "https://experience.tripster.ru/experience/117366/",
+        "visitors": 6,
+        "status": "ok",
+        "source": "https://experience.tripster.ru/api/web/v2/experiences/117366/",
+        "source_field": "visitors_count",
+        "checked_at": "2026-12-03T16:42:25+05:00"
+      }
+    },
+    "guides": {
+      "Антон": {
+        "id": 1175944,
+        "url": "https://experience.tripster.ru/guide/1175944/",
+        "visitors": 8850,
+        "checked_at": "2026-12-03T16:42:28.125610+05:00"
+      },
+      "Кристина": {
+        "id": 1342167,
+        "url": "https://experience.tripster.ru/guide/1342167/",
+        "visitors": 3893,
+        "checked_at": "2026-12-03T16:42:30.960634+05:00"
+      },
+      "Яна": {
+        "id": 2146032,
+        "url": "https://experience.tripster.ru/guide/2146032/",
+        "visitors": 1354,
+        "checked_at": "2026-12-03T16:42:33.751100+05:00"
+      },
+      "Фил": {
+        "id": 2687499,
+        "url": "https://experience.tripster.ru/guide/2687499/",
+        "visitors": 22,
+        "checked_at": "2026-12-03T16:42:36.346860+05:00"
+      },
+      "Юля": {
+        "id": 1436356,
+        "url": "https://experience.tripster.ru/guide/1436356/",
+        "visitors": 3802,
+        "checked_at": "2026-12-03T16:42:39.376626+05:00"
+      },
+      "Дима": {
+        "id": 1477418,
+        "url": "https://experience.tripster.ru/guide/1477418/",
+        "visitors": 2226,
+        "checked_at": "2026-12-03T16:42:42.257036+05:00"
+      },
+      "Светлана": {
+        "id": 676575,
+        "url": "https://experience.tripster.ru/guide/676575/",
+        "visitors": 1672,
+        "checked_at": "2026-12-03T16:42:45.165245+05:00"
+      },
+      "Алексей": {
+        "id": 12619,
+        "url": "https://experience.tripster.ru/guide/12619/",
+        "visitors": 1267,
+        "checked_at": "2026-12-03T16:42:47.464223+05:00"
+      },
+      "Даулет": {
+        "id": 2039643,
+        "url": "https://experience.tripster.ru/guide/2039643/",
+        "visitors": 583,
+        "checked_at": "2026-12-03T16:42:50.045427+05:00"
+      },
+      "Рустем": {
+        "id": 2056385,
+        "url": "https://experience.tripster.ru/guide/2056385/",
+        "visitors": 570,
+        "checked_at": "2026-12-03T16:42:52.863408+05:00"
+      },
+      "Гульзат": {
+        "id": 595972,
+        "url": "https://experience.tripster.ru/guide/595972/",
+        "visitors": 358,
+        "checked_at": "2026-12-03T16:42:55.170074+05:00"
+      },
+      "Татьяна": {
+        "id": 56875,
+        "url": "https://experience.tripster.ru/guide/56875/",
+        "visitors": 270,
+        "checked_at": "2026-12-03T16:42:57.712688+05:00"
+      },
+      "Малик": {
+        "id": 1153691,
+        "url": "https://experience.tripster.ru/guide/1153691/",
+        "visitors": 220,
+        "checked_at": "2026-12-03T16:43:00.289645+05:00"
+      },
+      "Бауыржан": {
+        "id": 2104671,
+        "url": "https://experience.tripster.ru/guide/2104671/",
+        "visitors": 174,
+        "checked_at": "2026-12-03T16:43:05.147797+05:00"
+      },
+      "Куаныш": {
+        "id": 1982784,
+        "url": "https://experience.tripster.ru/guide/1982784/",
+        "visitors": 401,
+        "checked_at": "2026-12-03T16:43:08.123560+05:00"
+      },
+      "Кирилл ДжипТрип": {
+        "id": 264396,
+        "url": "https://experience.tripster.ru/guide/264396/",
+        "visitors": 107,
+        "checked_at": "2026-12-03T16:43:11.010368+05:00"
+      },
+      "Алибек": {
+        "id": 2796331,
+        "url": "https://experience.tripster.ru/guide/2796331/",
+        "visitors": 32,
+        "checked_at": "2026-12-03T16:43:16.827804+05:00"
+      },
+      "Мадина": {
+        "id": 2970151,
+        "url": "https://experience.tripster.ru/guide/2970151/",
+        "visitors": 27,
+        "checked_at": "2026-12-03T16:43:19.417751+05:00"
+      },
+      "Асем": {
+        "id": 2889601,
+        "url": "https://experience.tripster.ru/guide/2889601/",
+        "visitors": 6,
+        "checked_at": "2026-12-03T16:43:21.676936+05:00"
+      }
+    }
+  }
+}
