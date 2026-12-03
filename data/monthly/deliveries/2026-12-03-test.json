@@ -6,6 +6,9 @@
       "status": "sent",
       "message_id": 632,
       "sent_at": "2026-12-03T11:26:50.534210+00:00"
+    },
+    {
+      "status": "reserved"
     }
   ]
 }
