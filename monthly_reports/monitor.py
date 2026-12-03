@@ -93,6 +93,7 @@ def collect_live():
                 if len(gids) != 1:
                     raise ValueError('Missing unique guide: ' + g['name'])
                 gid = gids.pop()
+            print('Reading guide profile', g['name'], gid, flush=True)
             url = f'https://experience.tripster.ru/guide/{gid}/'
             page.goto(url, wait_until='networkidle', timeout=45000)
             page.get_by_role('heading', level=1).wait_for(timeout=15000)
