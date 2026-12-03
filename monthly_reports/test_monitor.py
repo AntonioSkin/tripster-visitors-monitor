@@ -34,6 +34,7 @@ class MonthlyTests(unittest.TestCase):
 
     def test_profile_count_and_missing(self):
         self.assertEqual(count_from_text('952 отзыва\n8\u2009850 посетили\n3 года'), 8850)
+        self.assertEqual(count_from_text('952отзыва8850посетили'), 8850)
         with self.assertRaises(ValueError):
             count_from_text('Пока нет данных')
 

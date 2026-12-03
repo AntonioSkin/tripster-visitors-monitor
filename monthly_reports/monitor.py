@@ -50,14 +50,14 @@ def reports(current, previous):
 
 
 def count_from_text(text):
-    matches = re.findall(r'(?<!\d)(\d[\d\s\u00a0\u2009\u202f]*)\s+посетил(?:и|а)?\b', text)
+    matches = re.findall(r'(?<!\d)(\d[\d\s\u00a0\u2009\u202f]*)\s*посетил(?:и|а)?\b', text)
     if not matches:
         raise ValueError('Guide visitor count missing')
     return int(re.sub(r'\s', '', matches[0]))
 
 
 def tour_count_from_text(text):
-    match = re.search(r'\d+\s+отзыв(?:ов|а)?[,\s]+(\d[\d\s]*)\s+(?:заказали|посетил(?:и|а)?)\b', text)
+    match = re.search(r'\d+\s*отзыв(?:ов|а)?[,\s]*(\d[\d\s]*)\s*(?:заказали|посетил(?:и|а)?)\b', text)
     if not match:
         raise ValueError('Excursion-specific visitor count missing')
     return int(re.sub(r'\s', '', match.group(1)))
