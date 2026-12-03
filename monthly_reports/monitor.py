@@ -111,6 +111,7 @@ def collect_live():
             url = f'https://experience.tripster.ru/guide/{gid}/'
             page.goto(url, wait_until='networkidle', timeout=45000)
             page.get_by_role('heading', level=1).wait_for(timeout=15000)
+            page.get_by_text(re.compile(r'посетил')).first.wait_for(state='visible', timeout=20000)
             body = page.locator('body').inner_text()
             count = count_from_text(body)
             guides[g['name']] = count
