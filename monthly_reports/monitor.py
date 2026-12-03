@@ -111,15 +111,9 @@ def collect_live():
             url = f'https://experience.tripster.ru/guide/{gid}/'
             page.goto(url, wait_until='networkidle', timeout=45000)
             page.get_by_role('heading', level=1).wait_for(timeout=15000)
-            page.get_by_text(re.compile(r'посетил')).first.wait_for(state='visible', timeout=20000)
-            body = page.locator('body').inner_text()
-            try:
-                count = count_from_text(body)
-            except ValueError:
-                print('Counter snippets:', re.findall(r'.{0,25}посетил.{0,25}', body)[:3], flush=True)
-                badge = page.get_by_text(re.compile(r'посетил')).first
-                print('Counter badge:', repr(badge.inner_text()[:80]), flush=True)
-                raise
+            badge = page.get_by_text(re.compile(r'\d[\d\s]*посетил')).first
+            badge.wait_for(state='visible', timeout=20000)
+            count = count_from_text(badge.inner_text())
             guides[g['name']] = count
             evidence['guides'][g['name']] = {'id': gid, 'url': url, 'visitors': count,
                 'checked_at': datetime.now(TZ).isoformat()}
