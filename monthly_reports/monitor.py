@@ -64,11 +64,13 @@ def collect_live():
     resolved = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(locale='ru-RU', extra_http_headers={'Cache-Control': 'no-cache'})
+        context = browser.new_context(locale='ru-RU', service_workers='block',
+            extra_http_headers={'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+        page = context.new_page()
         for tour in CONFIG['tours']:
             result = collect(page, dict(tour, name=tour['name']))
             if result['status'] != 'ok':
-                raise RuntimeError(f"Tour {tour['id']}: collection incomplete")
+                raise RuntimeError(f"Tour {tour['id']}: collection incomplete: {result.get('error', 'unknown')}")
             counts[str(tour['id'])] = result['visitors']
             evidence['tours'][str(tour['id'])] = result
             # Resolve the organizer's stable profile, not recommended other guides.
@@ -174,5 +176,5 @@ if __name__ == '__main__':
         run(os.environ.get('MONTHLY_MODE') or None)
     except Exception as exc:
         # URLs in network exceptions may contain bot tokens; log only the type.
-        print('Task 8 incomplete:', type(exc).__name__, str(exc) if isinstance(exc, ValueError) else '', flush=True)
+        print('Task 8 incomplete:', type(exc).__name__, str(exc) if isinstance(exc, (ValueError, RuntimeError)) else '', flush=True)
         sys.exit(1)
