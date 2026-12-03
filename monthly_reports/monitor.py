@@ -77,6 +77,7 @@ def collect_live():
                     continue
                 label = {'Мадина': 'Мадина', 'Фил': 'Фил', 'Алибек': 'Алибек'}[g['name']]
                 links = page.get_by_role('link', name=label, exact=True)
+                links.first.wait_for(state='visible', timeout=20000)
                 hrefs = {a.get_attribute('href') for a in links.all()}
                 urls = {re.search(r'/guide/(\d+)/', h).group(1) for h in hrefs if h and re.search(r'/guide/(\d+)/', h)}
                 if len(urls) != 1:
@@ -173,5 +174,5 @@ if __name__ == '__main__':
         run(os.environ.get('MONTHLY_MODE') or None)
     except Exception as exc:
         # URLs in network exceptions may contain bot tokens; log only the type.
-        print('Task 8 incomplete:', type(exc).__name__, flush=True)
+        print('Task 8 incomplete:', type(exc).__name__, str(exc) if isinstance(exc, ValueError) else '', flush=True)
         sys.exit(1)
