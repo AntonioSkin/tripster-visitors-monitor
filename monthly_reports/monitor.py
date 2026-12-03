@@ -56,6 +56,13 @@ def count_from_text(text):
     return int(re.sub(r'\s', '', matches[0]))
 
 
+def tour_count_from_text(text):
+    match = re.search(r'\d+\s+отзыв(?:ов|а)?[,\s]+(\d[\d\s]*)\s+(?:заказали|посетил(?:и|а)?)\b', text)
+    if not match:
+        raise ValueError('Excursion-specific visitor count missing')
+    return int(re.sub(r'\s', '', match.group(1)))
+
+
 def collect_live():
     from playwright.sync_api import sync_playwright
     from monitor import collect
@@ -70,7 +77,11 @@ def collect_live():
         for tour in CONFIG['tours']:
             result = collect(page, dict(tour, name=tour['name']))
             if result['status'] != 'ok':
-                raise RuntimeError(f"Tour {tour['id']}: collection incomplete: {result.get('error', 'unknown')}")
+                # A rendered public counter is still usable when its normal API response
+                # was not observed. Match the reviews/visitor header, never the guide total.
+                page.locator('h1').wait_for(state='visible', timeout=15000)
+                value = tour_count_from_text(page.locator('body').inner_text())
+                result.update(visitors=value, status='ok', source=page.url, source_field='rendered excursion header')
             counts[str(tour['id'])] = result['visitors']
             evidence['tours'][str(tour['id'])] = result
             # Resolve the organizer's stable profile, not recommended other guides.

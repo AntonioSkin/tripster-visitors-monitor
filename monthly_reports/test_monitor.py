@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime
-from monthly_reports.monitor import reports, snapshot, count_from_text, due, TZ
+from monthly_reports.monitor import reports, snapshot, count_from_text, tour_count_from_text, due, TZ
 
 
 class MonthlyTests(unittest.TestCase):
@@ -26,6 +26,11 @@ class MonthlyTests(unittest.TestCase):
     def test_zero_denominator(self):
         _, b = reports(snapshot('current'), snapshot('current'))
         self.assertIn('Наша доля не рассчитывается', b)
+
+    def test_rendered_tour_header_does_not_use_profile_count(self):
+        self.assertEqual(tour_count_from_text('609 отзывов\n6094 заказали\nАнтон\n8850 посетили'), 6094)
+        with self.assertRaises(ValueError):
+            tour_count_from_text('Пока нет отзывов\nАсем\n6 посетили')
 
     def test_profile_count_and_missing(self):
         self.assertEqual(count_from_text('952 отзыва\n8\u2009850 посетили\n3 года'), 8850)
