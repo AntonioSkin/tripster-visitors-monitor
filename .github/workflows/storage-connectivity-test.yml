@@ -1,0 +1,42 @@
+name: Storage integration test
+on:
+  push:
+    branches: [storage-connectivity-test]
+    paths: ['.github/workflows/storage-connectivity-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify scoped storage using synthetic data only
+        env:
+          STORAGE_TOKEN: ${{ secrets.MONITOR_STORAGE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request
+          token = os.environ.get('STORAGE_TOKEN')
+          if not token:
+              raise SystemExit('Storage credential missing')
+          base = 'https://api.github.com/repos/MelonTravel/monitor-data'
+          def request(path, method='GET', body=None):
+              req = urllib.request.Request(base+path, data=json.dumps(body).encode() if body is not None else None, method=method, headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      return json.load(resp)
+              except Exception:
+                  raise SystemExit('Storage request failed; details suppressed')
+          repo = request('')
+          if not (repo.get('id') == 1483698854 and repo.get('private') is True and repo.get('owner', {}).get('type') == 'Organization'):
+              raise SystemExit('Storage identity check failed')
+          path = '/contents/verification/runtime-' + os.environ['GITHUB_REPOSITORY'].split('/')[-1] + '-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'] + '.txt'
+          value = b'Synthetic runtime integration test. No business data.\n'
+          result = request(path, 'PUT', {'message':'Verify runtime integration','content':base64.b64encode(value).decode(),'branch':'main'})
+          if not result.get('commit', {}).get('sha'):
+              raise SystemExit('Write verification failed')
+          readback = request(path)
+          if base64.b64decode(readback['content']) != value:
+              raise SystemExit('Readback verification failed')
+          print('Scoped private storage identity, synthetic write and readback: PASS')
+          PY
