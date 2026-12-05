@@ -1,6 +1,6 @@
 {
   "experience_id": 51691,
-  "checked_at": "2026-12-05T14:00:55+05:00",
+  "checked_at": "2026-12-05T14:35:57+05:00",
   "timezone": "Asia/Aqtau",
   "date_from": "2026-12-05",
   "date_to": "2027-01-03",
@@ -15,7 +15,7 @@
       "key": "2026-12-08T05:45",
       "date": "2026-12-08",
       "time": "05:45",
-      "available": 8
+      "available": 7
     },
     {
       "key": "2026-12-09T05:45",
