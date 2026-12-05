@@ -1,5 +1,7 @@
 {
-  "ok": false,
-  "checked_at": "2026-12-05T05:00:13.472309+05:00",
-  "stage": "collection"
+  "ok": true,
+  "checked_at": "2026-12-05T05:15:43+05:00",
+  "completed_at": "2026-12-05T05:15:43.508466+05:00",
+  "slots": 76,
+  "alerts": 0
 }
