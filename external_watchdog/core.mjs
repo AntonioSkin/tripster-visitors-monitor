@@ -237,7 +237,13 @@ export async function readTask(client, task, now, ref) {
   const closureFailure = task.id === '5' && docs[1]?.ok === false &&
     docs[1].safe_network_timeout === true && docs[1].run_id === String(latest?.id) &&
     docs[1].run_attempt === String(latest?.run_attempt ?? 1) && latest?.conclusion === 'failure';
-  return {...assess(task, spec, docs, latest, now), task, spec, latest, ref, closureFailure};
+  const seatsComplete = task.id === '2' && docs.length === 4 && docs.every(d =>
+    d?.ok === true && stamp(d.checked_at, now) !== null);
+  const priceDeliveryComplete = task.id === '7' && docs.every(d =>
+    d?.recovery_safe === true && d.delivery_complete === true) &&
+    Array.isArray(docs[1]?.uncertain_ids) && docs[1].uncertain_ids.length === 0;
+  return {...assess(task, spec, docs, latest, now), task, spec, latest, ref, closureFailure,
+    seatsComplete, priceDeliveryComplete};
 }
 
 function workflowSafe(source, task) {
@@ -302,11 +308,11 @@ function incidentFor(result, state) {
   return previous?.key === key ? previous : {key, attempts:0};
 }
 
-function recoveryBlock(client, incident, state, now, thirdReady = false) {
+function recoveryBlock(client, incident, state, now, thirdReady = false, priceThird = false) {
   if (!client.token) return 'github_token_required';
   if (incident.ambiguous) return 'previous_mutation_result_unknown';
   if (incident.attempts >= (thirdReady ? 3 : 2) || state.daily.count >= MAX_DAILY_ATTEMPTS) return 'attempt_limit';
-  if (incident.lastAttempt && +now - incident.lastAttempt < (incident.attempts === 2 ? 90 : 45) * MINUTE) return 'cooldown';
+  if (incident.lastAttempt && +now - incident.lastAttempt < (priceThird ? 20 : incident.attempts === 2 ? 90 : 45) * MINUTE) return 'cooldown';
   return null;
 }
 
@@ -315,11 +321,22 @@ function closureTimeoutMatches(result, incident) {
     result.latest.display_title === `tripster-recovery:${incident.closureRequestId}`;
 }
 
+function priceThirdReady(result, incident, now) {
+  const ended = Date.parse(result.latest?.updated_at);
+  return result.id === '7' && incident.attempts === 2 && result.priceDeliveryComplete &&
+    result.latest?.status === 'completed' && result.latest.conclusion === 'cancelled' &&
+    typeof incident.priceRequestId === 'string' &&
+    result.latest.display_title === `tripster-recovery:${incident.priceRequestId}` &&
+    Number.isFinite(ended) && ended >= incident.lastAttempt && ended <= +now;
+}
+
 function queueBlock(result, state, client, now, closureThirdRetry) {
   const incident = incidentFor(result, state);
   const thirdReady = closureThirdRetry && result.id === '5' &&
     incident.firstClosureTimeout === true && closureTimeoutMatches(result, incident);
-  const hold = recoveryBlock(client, incident, state, now, thirdReady);
+  const priceThird = priceThirdReady(result, incident, now);
+  const hold = recoveryBlock(client, incident, state, now, thirdReady || priceThird, priceThird);
+  if (!hold && priceThird) return +now - Date.parse(result.latest.updated_at) < 20 * MINUTE ? 'cooldown' : null;
   if (hold || !thirdReady || incident.attempts !== 2) return hold;
   const ended = Date.parse(result.latest.updated_at);
   if (!Number.isFinite(ended) || ended > +now) return 'closure_timeout_not_verified';
@@ -371,7 +388,11 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
       refs[task.repo] ??= await client.head(task.repo);
       const result = await readTask(client, task, now, refs[task.repo]);
       results.push(result);
-      if (result.status === 'healthy') {
+      const pending = state.perTask[task.id]?.pendingMutation;
+      const seatsReconciled = result.seatsComplete && state.perTask[task.id]?.ambiguous &&
+        Number.isFinite(pending?.sentAt) && Date.parse(result.lastSuccess) > pending.sentAt &&
+        Date.parse(result.lastSuccess) <= +now;
+      if (result.status === 'healthy' || seatsReconciled) {
         delete state.perTask[task.id];
         delete state.priorityHolds[task.id];
       }
@@ -472,7 +493,9 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
           const closureTimeoutSaved = task.id === '5' && closureThirdRetry &&
             closureTimeoutMatches(fresh, incident) && jobs.filter(job => /^save(?: \/ save)?$/.test(job.name)).length === 1 &&
             jobs.some(job => /^save(?: \/ save)?$/.test(job.name) && job.conclusion === 'success');
-          if (incident.attempts === 2 && (!closureTimeoutSaved || action.type !== 'dispatch' ||
+          const priceThird = reconcile && task.id === '7' && safePriceLedger &&
+             priceThirdReady(fresh, incident, now) && +now - Date.parse(fresh.latest.updated_at) >= 20 * MINUTE;
+           if (incident.attempts === 2 && (!(closureTimeoutSaved || priceThird) || action.type !== 'dispatch' ||
               !action.requestId || fresh.lastSuccess !== candidate.lastSuccess)) {
             action = {type:'hold', reason:'closure_timeout_not_verified'};
           }
@@ -481,7 +504,8 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
               if (incident.attempts === 1) incident.firstClosureTimeout = closureTimeoutSaved;
               incident.closureRequestId = action.requestId;
             }
-            incident.attempts++;
+            if (task.id === '7') incident.priceRequestId = action.requestId;
+             incident.attempts++;
             incident.lastAttempt = +now;
             incident.ambiguous = true;
             state.daily.count++;
@@ -522,7 +546,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
     ...(queueV2 ? {decisions} : {}),
     ...(reconciliation ? {reconciliation} : {}),
     dailyAttempts:state.daily.count, dailyLimit:MAX_DAILY_ATTEMPTS,
-    tasks:results.map(({task, spec, latest, ref, eligible, closureFailure, ...r}) => r), action, githubRequests:client.calls};
+    tasks:results.map(({task, spec, latest, ref, eligible, closureFailure, seatsComplete, priceDeliveryComplete, ...r}) => r), action, githubRequests:client.calls};
   state.history = [...state.history.slice(-99), summary];
   state.last = summary;
   await storage.put('state', state);

@@ -717,3 +717,29 @@ test('the full GitHub preflight with ledger verification fits the request budget
   assert.ok(result.githubRequests<=48,result.githubRequests);
 });
 
+
+
+test('seat ambiguity is released by four newer persisted successful statuses even after freshness expires', async () => {
+  const client=new FakeClient().stale('2'),storage=new MemoryStorage();
+  const sent=+NOW-120*minute;
+  await storage.put('state',{perTask:{'2':{key:'rolling:missing',attempts:1,ambiguous:true,lastAttempt:sent,
+    pendingMutation:{sentAt:sent,type:'dispatch'}}},history:[],daily:{day:localDate(NOW),count:1}});
+  for(const path of evidenceSpec(TASKS[1],NOW).files) client.docs.set(`${TASKS[1].repo}/${path}`,{ok:true,checked_at:iso(+NOW-60*minute)});
+  const result=await recover(client,storage,{allow:['2'],queueV2:true,reconcile:true});
+  assert.equal(result.action.type,'dispatch');
+  assert.equal(result.dailyAttempts,2);
+});
+test('third price retry after correlated cancellation waits 20 minutes and requires safe ledger', async () => {
+  for(const unsafe of [false,true]) {
+    const client=priceFailureClient(),storage=new MemoryStorage(),task=TASKS[6],spec=evidenceSpec(task,NOW);
+    const sent=+NOW-30*minute, ended=+NOW-20*minute, request='wd-7-test-2';
+    client.docs.set(`${task.repo}/${spec.files[0]}`,{ok:true,recovery_safe:true,delivery_complete:true,completed_at:iso(+NOW-120*minute)});
+    client.docs.set(`${task.repo}/${spec.files[1]}`,{ok:true,recovery_safe:true,delivery_complete:true,uncertain_ids:[],checked_at:iso(+NOW-minute)});
+    client.latest=async checked=>checked.id==='7'?{id:7,status:'completed',conclusion:'cancelled',updated_at:iso(ended),display_title:`tripster-recovery:${request}`}:FakeClient.prototype.latest.call(client,checked);
+    await storage.put('state',{perTask:{'7':{key:`rolling:${iso(+NOW-120*minute)}`,attempts:2,lastAttempt:sent,priceRequestId:request}},history:[],daily:{day:localDate(NOW),count:2}});
+    if(unsafe)client.ledger.pending.x={};
+    const result=await recover(client,storage,{allow:['7'],queueV2:true,reconcile:true});
+    assert.equal(result.action.type,unsafe?'hold':'dispatch');
+    assert.equal(client.mutations.length,unsafe?0:1);
+  }
+});
