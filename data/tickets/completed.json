@@ -1,9 +1,8 @@
 {
   "ok": true,
-  "completed_at": "2026-12-05T14:41:33.692628+05:00",
+  "completed_at": "2026-12-05T23:37:58.508393+05:00",
   "baseline": false,
   "tickets_count": 9,
-  "new_count": 1,
-  "alert_sent": true,
-  "sent_at": "2026-12-05T14:41:33.692650+05:00"
+  "new_count": 0,
+  "alert_sent": false
 }
