@@ -27,7 +27,7 @@ function fixtures(now = NOW) {
     if (task.id === '3') values = [{observation_id:spec.key, tours:TOURS, sent_at:iso(spec.start + 10*minute)}];
     if (task.id === '4') values = [{rate:'5.4', checked_at:iso(spec.start + minute), completed_at:iso(spec.start + 2*minute)}];
     if (task.id === '5') values = [{ok:true, tours:TOURS, completed_at:iso(+now - 10*minute)}, {ok:true}];
-    if (task.id === '6') values = [{ok:true, tickets_count:0, completed_at:iso(spec.start + 10*minute)}];
+    if (task.id === '6') values = [{ok:true, tickets_count:0, completed_at:iso(+now - 10*minute)}];
     if (task.id === '7') values = [null];
     spec.files.forEach((path, i) => docs.set(`${task.repo}/${path}`, values[i]));
   }
@@ -741,5 +741,24 @@ test('third price retry after correlated cancellation waits 20 minutes and requi
     const result=await recover(client,storage,{allow:['7'],queueV2:true,reconcile:true});
     assert.equal(result.action.type,unsafe?'hold':'dispatch');
     assert.equal(client.mutations.length,unsafe?0:1);
+  }
+});
+
+test('task 6 recovers missed half-hour checks without replaying an active or uncertain send', async () => {
+  const task=TASKS[5], spec=evidenceSpec(task,NOW);
+  for(const age of [29,30,31]){
+    const client=new FakeClient(), storage=new MemoryStorage();
+    client.docs.set(`${task.repo}/${spec.files[0]}`,{ok:true,tickets_count:9,completed_at:iso(+NOW-age*minute)});
+    const result=await recover(client,storage,{allow:['6'],queueV2:true,reconcile:true});
+    assert.equal(client.mutations.length,age<30?0:1);
+    assert.equal(result.tasks[5].status,age<30?'healthy':'stale');
+  }
+  for(const active of [true,false]){
+    const client=new FakeClient().stale('6');
+    client.active=active;
+    client.latest=async checked=>checked.id==='6'?{id:60,status:'completed',conclusion:'cancelled'}:FakeClient.prototype.latest.call(client,checked);
+    client.jobs=async()=>[{name:'collect',conclusion:'cancelled',steps:[{name:'Send ticket notifications and prepare receipt',conclusion:'cancelled'}]},{name:'save',conclusion:'skipped'}];
+    await recover(client,undefined,{allow:['6'],reconcile:true,queueV2:true});
+    assert.equal(client.mutations.length,0);
   }
 });

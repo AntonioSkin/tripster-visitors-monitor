@@ -58,7 +58,7 @@ export function evidenceSpec(task, now) {
   }
   if (task.id === '5') return {key: 'rolling', delay: 30 * MINUTE,
     files: ['data/closures/completed.json', 'data/closures/status.json']};
-  if (task.id === '6') return {...latestSlot(now, [11]), delay: 45 * MINUTE,
+  if (task.id === '6') return {key: 'rolling', delay: 30 * MINUTE,
     files: ['data/tickets/completed.json']};
   return {key: 'rolling', delay: 15 * MINUTE,
     files: ['data/watchdog/completed.json','data/watchdog/status.json']};
@@ -98,7 +98,7 @@ export function assess(task, spec, docs, latest, now) {
       last !== null && +now - last < spec.delay;
   } else if (task.id === '6') {
     last = stamp(docs[0]?.completed_at, now);
-    ok = docs[0]?.ok === true && last !== null && last >= spec.start &&
+    ok = docs[0]?.ok === true && last !== null && last <= +now && +now - last < spec.delay &&
       Number.isInteger(docs[0]?.tickets_count) && docs[0].tickets_count >= 0;
   } else {
     priceSafe = docs[1]?.recovery_safe === true && stamp(docs[1]?.checked_at, now) !== null;
