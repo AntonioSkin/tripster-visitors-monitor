@@ -238,5 +238,17 @@
     "detected_at": "2026-12-07T13:06:31+05:00",
     "event_id": "3cd11e2f7bd007d81dfceb1a1941241ed39854c584f226dc797f37f8b48aa96d",
     "sent_at": "2026-12-07T13:06:31.533301+05:00"
+  },
+  {
+    "key": "2026-12-08T05:15",
+    "date": "2026-12-08",
+    "time": "05:15",
+    "available": null,
+    "previous": 12,
+    "previous_observed_at": "2026-12-07T14:16:00+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-07T14:51:04+05:00",
+    "event_id": "f0c4b87725ab02b1c11436d2d6f78f7301824988286ad6c3db2cf5cb5f1afc8f",
+    "sent_at": "2026-12-07T14:51:04.893607+05:00"
   }
 ]

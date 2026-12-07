@@ -1,0 +1,14 @@
+[
+  {
+    "key": "2026-12-08T05:30",
+    "date": "2026-12-08",
+    "time": "05:30",
+    "available": null,
+    "previous": 11,
+    "previous_observed_at": "2026-12-07T14:16:15+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-07T14:51:20+05:00",
+    "event_id": "074ecf3cf6d75ae4bf969023c1158b0ef48fc09fe044b8e51f7303478538960d",
+    "sent_at": "2026-12-07T14:51:21.370144+05:00"
+  }
+]
