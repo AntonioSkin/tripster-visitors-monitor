@@ -4,7 +4,7 @@
   "slots": {
     "2026-12-08T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-08T05:30": {
@@ -15,37 +15,39 @@
     },
     "2026-12-09T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-09T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-10T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-10T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-11T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-11T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-12T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2026-12-12T05:30": {
@@ -56,31 +58,30 @@
     },
     "2026-12-13T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-13T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-14T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-14T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-15T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-15T05:30": {
       "available": 12,
@@ -91,34 +92,36 @@
     "2026-12-16T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-16T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-17T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-17T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-18T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-18T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-19T05:00": {
       "available": 12,
@@ -128,179 +131,199 @@
     },
     "2026-12-19T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-19T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-20T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-20T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-21T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-21T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-22T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-22T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-23T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-23T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-24T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-24T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-25T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-25T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-26T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-26T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-27T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-27T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-28T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-28T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-29T05:15": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-29T05:30": {
       "available": 12,
-      "observed_at": "2026-12-06T05:26:02+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-06T06:01:12+05:00"
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
     },
     "2026-12-30T05:15": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2026-12-30T05:30": {
       "available": 12,
       "observed_at": "2026-12-07T12:31:00+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-07T13:06:31+05:00"
     },
     "2027-01-02T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-02T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-03T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-03T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-04T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-04T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-05T05:15": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     },
     "2027-01-05T05:30": {
       "available": 12,
-      "observed_at": "2026-12-07T12:31:00+05:00",
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
+    },
+    "2026-12-31T05:15": {
+      "available": 12,
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
+    },
+    "2026-12-31T05:30": {
+      "available": 12,
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
+    },
+    "2027-01-01T05:15": {
+      "available": 12,
+      "observed_at": "2026-12-07T13:06:31+05:00",
+      "closed": false
+    },
+    "2027-01-01T05:30": {
+      "available": 12,
+      "observed_at": "2026-12-07T13:06:31+05:00",
       "closed": false
     }
   },
   "pending": [],
-  "last_observed": "2026-12-07T12:31:00+05:00",
-  "last_success": "2026-12-07T12:31:00+05:00",
+  "last_observed": "2026-12-07T13:06:31+05:00",
+  "last_success": "2026-12-07T13:06:31+05:00",
   "history_reconciled": true
 }
