@@ -58,7 +58,7 @@ export function evidenceSpec(task, now) {
   }
   if (task.id === '5') return {key: 'rolling', delay: 30 * MINUTE,
     files: ['data/closures/completed.json', 'data/closures/status.json']};
-  if (task.id === '6') return {key: 'rolling', delay: 30 * MINUTE,
+  if (task.id === '6') return {key: 'rolling', delay: 20 * MINUTE,
     files: ['data/tickets/completed.json']};
   return {key: 'rolling', delay: 15 * MINUTE,
     files: ['data/watchdog/completed.json','data/watchdog/status.json']};
@@ -172,12 +172,25 @@ export class GitHubClient {
     if (run && (run.head_branch !== 'main' || run.path !== `.github/workflows/${task.workflow}`)) throw new SafeError('unexpected_workflow');
     return run;
   }
-  async hasActive(task) {
+  async hasActive(task, evidence = null) {
     for (const status of activeStatuses) {
       const d = await this.request(task.repo, `/actions/runs?branch=main&status=${status}&per_page=100`);
       // Never interpret a partial list as proof of absence.
       if (!Array.isArray(d.workflow_runs) || d.total_count > d.workflow_runs.length) throw new SafeError('active_run_list_incomplete');
-      if (d.workflow_runs.some(r => r.path === `.github/workflows/${task.workflow}` && r.status !== 'completed')) return true;
+      for (const run of d.workflow_runs.filter(r => r.path === `.github/workflows/${task.workflow}` && r.status !== 'completed')) {
+        // An older queued run can be superseded by a verified later successful receipt.
+        // Never ignore running jobs, newer queues, or an ambiguous send.
+        const created = Date.parse(run.created_at);
+        const success = Date.parse(evidence?.lastSuccess);
+        if (task.id === '6' && status === 'queued' && run.status === 'queued' &&
+            evidence?.ticketReceiptValid === true && evidence?.latest?.status === 'completed' && evidence.latest.conclusion === 'success' &&
+            Number.isFinite(created) && Number.isFinite(success) && created < success &&
+            Date.parse(evidence.latest.created_at) > created) {
+          const jobs = await this.jobs(task, run);
+          if (jobs.every(j => j.status === 'queued' && !j.started_at)) continue;
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -239,11 +252,17 @@ export async function readTask(client, task, now, ref) {
     docs[1].run_attempt === String(latest?.run_attempt ?? 1) && latest?.conclusion === 'failure';
   const seatsComplete = task.id === '2' && docs.length === 4 && docs.every(d =>
     d?.ok === true && stamp(d.checked_at, now) !== null);
+  const ticketReceiptValid = task.id === '6' && docs[0]?.ok === true &&
+    Number.isInteger(docs[0]?.tickets_count) && docs[0].tickets_count >= 0 &&
+    stamp(docs[0]?.completed_at, now) !== null && Date.parse(docs[0].completed_at) <= +now;
+  const pricePartialSafe = task.id === '7' && docs[1]?.ok === false &&
+    docs[1].all_prices_checked === false && Array.isArray(docs[1].failed_ids) &&
+    docs[1].failed_ids.length > 0 && stamp(docs[1].checked_at, now) !== null;
   const priceDeliveryComplete = task.id === '7' && docs.every(d =>
     d?.recovery_safe === true && d.delivery_complete === true) &&
     Array.isArray(docs[1]?.uncertain_ids) && docs[1].uncertain_ids.length === 0;
   return {...assess(task, spec, docs, latest, now), task, spec, latest, ref, closureFailure,
-    seatsComplete, priceDeliveryComplete};
+    seatsComplete, ticketReceiptValid, priceDeliveryComplete, pricePartialSafe, priceCheckedAt: docs[1]?.checked_at};
 }
 
 function workflowSafe(source, task) {
@@ -324,7 +343,9 @@ function closureTimeoutMatches(result, incident) {
 function priceThirdReady(result, incident, now) {
   const ended = Date.parse(result.latest?.updated_at);
   return result.id === '7' && incident.attempts === 2 && result.priceDeliveryComplete &&
-    result.latest?.status === 'completed' && result.latest.conclusion === 'cancelled' &&
+    result.latest?.status === 'completed' && (result.latest.conclusion === 'cancelled' ||
+      (result.latest.conclusion === 'failure' && result.pricePartialSafe &&
+        Date.parse(result.priceCheckedAt) >= incident.lastAttempt && Date.parse(result.priceCheckedAt) <= ended)) &&
     typeof incident.priceRequestId === 'string' &&
     result.latest.display_title === `tripster-recovery:${incident.priceRequestId}` &&
     Number.isFinite(ended) && ended >= incident.lastAttempt && ended <= +now;
@@ -468,7 +489,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
       const ref = await client.head(task.repo);
       const fresh = await readTask(client, task, now, ref);
       if (!fresh.eligible) action = {type:'hold', reason:'recovered_during_check'};
-      else if (await client.hasActive(task)) action = {type:'hold', reason:'run_already_active'};
+      else if (await client.hasActive(task, fresh)) action = {type:'hold', reason:'run_already_active'};
       else {
         const workflow = await client.file(task.repo, `.github/workflows/${task.workflow}`, ref, false);
         if (!workflowSafe(workflow, task)) {
@@ -546,7 +567,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
     ...(queueV2 ? {decisions} : {}),
     ...(reconciliation ? {reconciliation} : {}),
     dailyAttempts:state.daily.count, dailyLimit:MAX_DAILY_ATTEMPTS,
-    tasks:results.map(({task, spec, latest, ref, eligible, closureFailure, seatsComplete, priceDeliveryComplete, ...r}) => r), action, githubRequests:client.calls};
+    tasks:results.map(({task, spec, latest, ref, eligible, closureFailure, seatsComplete, priceDeliveryComplete, pricePartialSafe, priceCheckedAt, ...r}) => r), action, githubRequests:client.calls};
   state.history = [...state.history.slice(-99), summary];
   state.last = summary;
   await storage.put('state', state);

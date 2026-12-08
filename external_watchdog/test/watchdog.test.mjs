@@ -176,10 +176,10 @@ test('fresh persisted evidence suppresses recovery, regardless of old execution 
   assert.equal(client.mutations.length, 0);
 });
 
-test('frequent tasks become stale at thirty and fifteen minutes, not earlier', () => {
+test('frequent tasks become stale at their configured thresholds, not earlier', () => {
   const docs=fixtures();
   for(const id of ['2','5','7']){
-    const task=TASKS.find(t=>t.id===id),spec=evidenceSpec(task,NOW),limit=id==='7'?15:30;
+    const task=TASKS.find(t=>t.id===id),spec=evidenceSpec(task,NOW),limit=id==='7'?15:id==='6'?20:30;
     const values=spec.files.map(path=>docs.get(`${task.repo}/${path}`));
     if(id==='7')values.splice(0,values.length,
       {ok:true,all_prices_checked:true,recovery_safe:true,delivery_complete:true,checked_ids:PRICE_TOURS},
@@ -746,12 +746,12 @@ test('third price retry after correlated cancellation waits 20 minutes and requi
 
 test('task 6 recovers missed half-hour checks without replaying an active or uncertain send', async () => {
   const task=TASKS[5], spec=evidenceSpec(task,NOW);
-  for(const age of [29,30,31]){
+  for(const age of [19,20,21]){
     const client=new FakeClient(), storage=new MemoryStorage();
     client.docs.set(`${task.repo}/${spec.files[0]}`,{ok:true,tickets_count:9,completed_at:iso(+NOW-age*minute)});
     const result=await recover(client,storage,{allow:['6'],queueV2:true,reconcile:true});
-    assert.equal(client.mutations.length,age<30?0:1);
-    assert.equal(result.tasks[5].status,age<30?'healthy':'stale');
+    assert.equal(client.mutations.length,age<20?0:1);
+    assert.equal(result.tasks[5].status,age<20?'healthy':'stale');
   }
   for(const active of [true,false]){
     const client=new FakeClient().stale('6');
@@ -760,5 +760,29 @@ test('task 6 recovers missed half-hour checks without replaying an active or unc
     client.jobs=async()=>[{name:'collect',conclusion:'cancelled',steps:[{name:'Send ticket notifications and prepare receipt',conclusion:'cancelled'}]},{name:'save',conclusion:'skipped'}];
     await recover(client,undefined,{allow:['6'],reconcile:true,queueV2:true});
     assert.equal(client.mutations.length,0);
+  }
+});
+
+ test('task 6 ignores only older never-started queued runs superseded by a successful receipt', async () => {
+  const task=TASKS[5], old={id:99,path:'.github/workflows/tickets.yml',status:'queued',created_at:iso(+NOW-60*minute)};
+  const evidence={ticketReceiptValid:true,lastSuccess:iso(+NOW-25*minute),latest:{status:'completed',conclusion:'success',created_at:iso(+NOW-26*minute)}};
+  for (const variant of ['old','new','started','other-task','no-evidence']) {
+    const client=new GitHubClient('test');
+    client.request=async(repo,path)=>({workflow_runs:path.includes('status=queued')?[{...old, ...(variant==='new'?{created_at:iso(+NOW-minute)}:{})}]:[],total_count:path.includes('status=queued')?1:0});
+    client.jobs=async()=>variant==='started'?[{status:'in_progress',started_at:iso(+NOW-minute)}]:[];
+    assert.equal(await client.hasActive(variant==='other-task'?{...task,id:'5'}:task,variant==='no-evidence'?null:evidence),variant!=='old');
+  }
+});
+test('third price retry after persisted partial collection requires safe ledger and current correlated failure', async () => {
+  for(const unsafe of [false,true]) {
+    const client=priceFailureClient(),storage=new MemoryStorage(),task=TASKS[6],spec=evidenceSpec(task,NOW);
+    const sent=+NOW-40*minute, ended=+NOW-20*minute, request='wd-7-partial-2';
+    client.docs.set(`${task.repo}/${spec.files[0]}`,{ok:true,recovery_safe:true,delivery_complete:true,completed_at:iso(+NOW-120*minute)});
+    client.docs.set(`${task.repo}/${spec.files[1]}`,{ok:false,all_prices_checked:false,failed_ids:[51192],recovery_safe:true,delivery_complete:true,uncertain_ids:[],checked_at:iso(ended-minute)});
+    client.latest=async checked=>checked.id==='7'?{id:7,status:'completed',conclusion:'failure',updated_at:iso(ended),display_title:`tripster-recovery:${request}`}:FakeClient.prototype.latest.call(client,checked);
+    await storage.put('state',{perTask:{'7':{key:`rolling:${iso(+NOW-120*minute)}`,attempts:2,lastAttempt:sent,priceRequestId:request}},history:[],daily:{day:localDate(NOW),count:2}});
+    if(unsafe) client.ledger.pending.x={};
+    const result=await recover(client,storage,{allow:['7'],queueV2:true,reconcile:true});
+    assert.equal(result.action.type,unsafe?'hold':'dispatch');
   }
 });
