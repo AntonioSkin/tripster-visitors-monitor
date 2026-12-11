@@ -41,7 +41,8 @@
     "2026-12-15T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-15T05:30": {
       "available": 12,
@@ -64,12 +65,14 @@
     "2026-12-17T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-17T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-18T05:15": {
       "available": 12,
@@ -92,12 +95,14 @@
     "2026-12-19T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-19T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-20T05:15": {
       "available": 12,
@@ -114,12 +119,14 @@
     "2026-12-21T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-21T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-22T05:15": {
       "available": 12,
@@ -136,12 +143,14 @@
     "2026-12-23T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-23T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-24T05:15": {
       "available": 12,
@@ -158,12 +167,14 @@
     "2026-12-25T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-25T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-26T05:15": {
       "available": 12,
@@ -180,12 +191,14 @@
     "2026-12-27T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-27T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-28T05:15": {
       "available": 12,
@@ -202,12 +215,14 @@
     "2026-12-29T05:15": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-29T05:30": {
       "available": 12,
       "observed_at": "2026-12-11T07:31:02+05:00",
-      "closed": false
+      "closed": true,
+      "unavailable_since": "2026-12-11T08:05:55+05:00"
     },
     "2026-12-30T05:15": {
       "available": 12,
@@ -223,42 +238,42 @@
     },
     "2027-01-02T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-02T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-03T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-03T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-04T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-04T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-05T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-05T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2026-12-31T05:15": {
@@ -287,47 +302,47 @@
     },
     "2027-01-06T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-06T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-07T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-07T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-08T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-08T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-09T05:15": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     },
     "2027-01-09T05:30": {
       "available": 12,
-      "observed_at": "2026-12-11T07:31:02+05:00",
+      "observed_at": "2026-12-11T08:05:55+05:00",
       "closed": false
     }
   },
   "pending": [],
-  "last_observed": "2026-12-11T07:31:02+05:00",
-  "last_success": "2026-12-11T07:31:02+05:00",
+  "last_observed": "2026-12-11T08:05:55+05:00",
+  "last_success": "2026-12-11T08:05:55+05:00",
   "history_reconciled": true
 }
