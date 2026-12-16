@@ -45,7 +45,8 @@ class ClosureTests(unittest.TestCase):
         state, events = prepare(self.snapshot([0, 0], self.now + timedelta(hours=1)), state)
         self.assertEqual(events, [])
         state, events = prepare(self.snapshot([5, 0], self.now + timedelta(hours=2)), state)
-        self.assertEqual(events, [])
+        self.assertEqual([event['kind'] for event in events], ['reopened'])
+        self.assertIn('5 свободных мест', alert_text(events, self.tour))
         state, events = prepare(self.snapshot([0, 0], self.now + timedelta(hours=3)), state)
         self.assertEqual(events[0]['previous'], 5)
         self.assertNotEqual(events[0]['event_id'], first_id)
@@ -79,6 +80,41 @@ class ClosureTests(unittest.TestCase):
         state, events = prepare(self.snapshot([], self.now + timedelta(hours=3)), state)
         self.assertEqual(events[0]['previous'], 5)
         self.assertNotEqual(events[0]['event_id'], first)
+
+    def test_reopened_unpublished_positive_and_dedup(self):
+        state, _ = prepare(self.snapshot([6]), {})
+        state, _ = prepare(self.snapshot([], self.now + timedelta(minutes=30)), state)
+        state, events = prepare(self.snapshot([4], self.now + timedelta(hours=1)), state)
+        self.assertEqual([e['kind'] for e in events], ['reopened'])
+        self.assertIn('снова открыты места', alert_text(events, self.tour))
+        for count in (4, 8):
+            state, events = prepare(self.snapshot([count], self.now + timedelta(hours=2)), state)
+            self.assertEqual(events, [])
+
+    def test_initial_zero_can_reopen_and_new_date_is_silent(self):
+        state, _ = prepare(self.snapshot([0]), {})
+        state, events = prepare(self.snapshot([1, 6], self.now + timedelta(minutes=30)), state)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]['kind'], 'reopened')
+        self.assertEqual(events[0]['available'], 1)
+
+    def test_mixed_delivery_keeps_order_and_retries_reopening(self):
+        sender = Mock()
+        run_check(self.tour, self.root, lambda: self.snapshot([6, 0]), send_fn=sender)
+        changed = self.snapshot([0, 5], self.now + timedelta(minutes=30))
+        sender.side_effect = [None, RuntimeError('delivery failed')]
+        with self.assertRaises(RuntimeError):
+            run_check(self.tour, self.root, lambda: changed, send_fn=sender)
+        self.assertIn('закрыты места', sender.call_args_list[0].args[2])
+        self.assertIn('снова открыты места', sender.call_args_list[1].args[2])
+        pending = read(self.root / 'state.json')['pending']
+        self.assertEqual([e['kind'] for e in pending], ['reopened'])
+        sender = Mock()
+        run_check(self.tour, self.root, lambda: changed, send_fn=sender)
+        sender.assert_called_once()
+        run_check(self.tour, self.root, lambda: changed, send_fn=sender)
+        sender.assert_called_once()
+        self.assertEqual(read(self.root / 'state.json')['pending'], [])
 
     def test_history_recovers_counts_missing_before_initial_task_five_baseline_once(self):
         directory = self.root / 'data/calendar_history/51192/measurements'
@@ -178,3 +214,4 @@ class ClosureTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

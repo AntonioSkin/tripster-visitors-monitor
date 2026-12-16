@@ -1,4 +1,4 @@
-"""Alert when a future departure becomes zero or is unpublished."""
+"""Alert when a future departure closes or reopens."""
 import hashlib
 import json
 import os
@@ -108,6 +108,10 @@ def prepare(snapshot, state):
             raise ValueError('Некорректный остаток или время выезда')
         seen.add(key)
         old = previous.get(key)
+        if old is not None and (old.get('closed') or old['available'] == 0) and count > 0:
+            event = closure_event(snapshot, key, old, 'reopened', slot)
+            events.append(event)
+            pending.append(event)
         if old is not None and old['available'] > 0 and not old.get('closed') and count == 0:
             event = closure_event(snapshot, key, old, 'zero', slot)
             events.append(event)
@@ -124,14 +128,19 @@ def prepare(snapshot, state):
 
 
 def alert_text(events, experience):
-    lines = ['Задача 5 — закрыты места', experience_label(experience), '']
+    reopened = events[0].get('kind') == 'reopened'
+    if any((event.get('kind') == 'reopened') != reopened for event in events):
+        raise ValueError('Открытия и закрытия должны отправляться отдельно')
+    lines = ['Задача 5 — снова открыты места у конкурентов' if reopened else 'Задача 5 — закрыты места', experience_label(experience), '']
     for event in events:
         day = date.fromisoformat(event['date']).strftime('%d.%m.%Y')
-        if event.get('kind') == 'unpublished':
+        if reopened:
+            lines.append(f"{day} в {event['time']}: выезд снова доступен — {event['available']} свободных мест")
+        elif event.get('kind') == 'unpublished':
             lines.append(f"{day} в {event['time']}: выезд больше недоступен в календаре (было {event['previous']} мест)")
         else:
             lines.append(f"{day} в {event['time']}: {event['previous']} → 0 мест")
-    lines.extend(['', 'При необходимости проверьте и закройте свои места.', experience_url(experience)])
+    lines.extend(['', 'При необходимости проверьте и откройте свои места.' if reopened else 'При необходимости проверьте и закройте свои места.', experience_url(experience)])
     return '\n'.join(lines)
 
 
@@ -161,7 +170,13 @@ def run_check(experience, directory, collect_fn=None, send_fn=send_message, now_
         stage = 'delivery'
         delivered = 0
         while state['pending']:
-            batch = state['pending'][:20]
+            # Keep chronological outbox order; never mix opposite recommendations.
+            batch = []
+            reopened = state['pending'][0].get('kind') == 'reopened'
+            for event in state['pending'][:20]:
+                if (event.get('kind') == 'reopened') != reopened:
+                    break
+                batch.append(event)
             send_fn(token, chat, alert_text(batch, experience))
             sent_at = now_fn().isoformat()
             # A small daily journal preserves evidence of confirmed alerts.
@@ -179,7 +194,7 @@ def run_check(experience, directory, collect_fn=None, send_fn=send_message, now_
         save_json(state_path, state)
         save_json(directory / 'status.json', {'ok': True, 'checked_at': snapshot['checked_at'],
                   'completed_at': completed_at, 'slots': len(snapshot['slots']), 'alerts': delivered})
-        print(f"Task 5, tour {experience['id']}: {len(snapshot['slots'])} departures; {delivered} closure alerts")
+        print(f"Task 5, tour {experience['id']}: {len(snapshot['slots'])} departures; {delivered} availability alerts")
         return snapshot
     except Exception as exc:
         # Healthchecks owns technical alerts; never expose Telegram credentials.
@@ -236,3 +251,4 @@ if __name__ == '__main__':
     except Exception:
         print('Task 5 failed. Check data/closures status files; technical alerts use Healthchecks.')
         raise SystemExit(1) from None
+
