@@ -1,0 +1,26 @@
+[
+  {
+    "key": "2026-12-17T05:00",
+    "date": "2026-12-17",
+    "time": "05:00",
+    "available": null,
+    "previous": 12,
+    "previous_observed_at": "2026-12-16T21:08:00+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-17T03:15:52+05:00",
+    "event_id": "9ab6a4e085df15f1588b17e68e1a9b4b09bbbffe17bf5f7a516cb6b0a134c548",
+    "sent_at": "2026-12-17T03:15:52.998811+05:00"
+  },
+  {
+    "key": "2026-12-17T05:15",
+    "date": "2026-12-17",
+    "time": "05:15",
+    "available": null,
+    "previous": 12,
+    "previous_observed_at": "2026-12-16T21:08:00+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-17T03:15:52+05:00",
+    "event_id": "d8797caad3c1f3564404b0adaa4f9f3b19ce7b0f15b0ee28f2712c54cc72730e",
+    "sent_at": "2026-12-17T03:15:52.998811+05:00"
+  }
+]
