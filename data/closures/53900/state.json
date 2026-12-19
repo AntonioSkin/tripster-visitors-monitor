@@ -4,7 +4,7 @@
   "slots": {
     "2026-12-20T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-21T05:30": {
@@ -15,47 +15,47 @@
     },
     "2026-12-22T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-23T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-24T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-25T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-26T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-27T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-28T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-29T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2026-12-30T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     },
     "2027-01-02T05:30": {
@@ -108,12 +108,12 @@
     },
     "2026-12-31T05:30": {
       "available": 6,
-      "observed_at": "2026-12-19T08:06:33+05:00",
+      "observed_at": "2026-12-19T08:41:05+05:00",
       "closed": false
     }
   },
   "pending": [],
-  "last_observed": "2026-12-19T08:06:33+05:00",
-  "last_success": "2026-12-19T08:06:33+05:00",
+  "last_observed": "2026-12-19T08:41:05+05:00",
+  "last_success": "2026-12-19T08:41:05+05:00",
   "history_reconciled": true
 }
