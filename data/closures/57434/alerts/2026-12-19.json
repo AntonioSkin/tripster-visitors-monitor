@@ -1,0 +1,38 @@
+[
+  {
+    "key": "2026-12-20T05:00",
+    "date": "2026-12-20",
+    "time": "05:00",
+    "available": 12,
+    "previous": 12,
+    "previous_observed_at": "2026-12-17T21:06:41+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-19T16:01:14+05:00",
+    "event_id": "97565280578d280b5f3ae37017cf1a41a21ac8a11a8a5a74face428a565bc6b4",
+    "sent_at": "2026-12-19T16:01:14.765789+05:00"
+  },
+  {
+    "key": "2026-12-20T05:15",
+    "date": "2026-12-20",
+    "time": "05:15",
+    "available": 12,
+    "previous": 12,
+    "previous_observed_at": "2026-12-17T21:06:41+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-19T16:01:14+05:00",
+    "event_id": "2ade56259371bd43b71548758620d2adb360fa10655e0f38cf7932b21bc5a22e",
+    "sent_at": "2026-12-19T16:01:14.765789+05:00"
+  },
+  {
+    "key": "2026-12-20T05:30",
+    "date": "2026-12-20",
+    "time": "05:30",
+    "available": 12,
+    "previous": 12,
+    "previous_observed_at": "2026-12-17T21:06:41+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-19T16:01:14+05:00",
+    "event_id": "d4e0cb7d705deaa00951a3fac8b104e2cdc9c8c1c5dc748173c61de9b50c95b5",
+    "sent_at": "2026-12-19T16:01:14.765789+05:00"
+  }
+]
