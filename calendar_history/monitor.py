@@ -70,10 +70,14 @@ def build_rows(snapshots, *, intervals=False):
         observed = snapshot.get('observation_id', day) if intervals else day
         current = {s['key']: s for s in snapshot['slots']}
         yesterday = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
-        reductions = capacity_reductions(previous, current)
+        adjustments = capacity_reductions(previous, current)
+        # A repeated increase is the reverse of a repeated reduction.
+        # Keep the residual change separate from the capacity adjustment.
+        for key, increase in capacity_reductions(current, previous).items():
+            adjustments[key] = -increase
         for key, slot in current.items():
             baselines.setdefault(key, (observed, slot['available']))
-            corrections[key] = corrections.get(key, 0) + reductions.get(key, 0)
+            corrections[key] = corrections.get(key, 0) + adjustments.get(key, 0)
             last_available[key] = slot['available']
         # Keep absent departures explicitly unknown, and all historical rows forever.
         for key in sorted(baselines):
@@ -87,7 +91,7 @@ def build_rows(snapshots, *, intervals=False):
             slot = current.get(key) if key[:10] >= day else None
             available = slot['available'] if slot else None
             old = previous.get(key)
-            daily = (old['available'] - available - reductions.get(key, 0)
+            daily = (old['available'] - available - adjustments.get(key, 0)
                      if old and slot and (intervals or previous_day == yesterday) else None)
             rows.append({'observed': observed, 'departure': key[:10], 'time': key[11:],
                          'first_seen': first_day, 'initial': initial, 'remaining': available,
