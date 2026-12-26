@@ -115,6 +115,28 @@ def report_text(current):
     return '\n'.join(lines)
 
 
+def report_messages(text, limit=4000):
+    if len(text) <= limit:
+        return [text]
+    title, *blocks = text.split('\n\n')
+    # Keep each date and both guides together. Leave room for part numbering.
+    budget = limit - len(title) - 40
+    parts = []
+    current = []
+    length = 0
+    for block in blocks:
+        extra = len(block) + (2 if current else 0)
+        if current and length + extra > budget:
+            parts.append('\n\n'.join(current))
+            current, length = [], 0
+        length += len(block) + (2 if current else 0)
+        current.append(block)
+    if current:
+        parts.append('\n\n'.join(current))
+    return [f'{title} ({index}/{len(parts)})\n\n{body}'
+            for index, body in enumerate(parts, 1)]
+
+
 def due_observation(now, directory=DIRECTORY):
     observation = observation_id(now)
     if observation is None:
@@ -174,13 +196,20 @@ def run(now=None, collect_fn=None, send_fn=None):
         raise RuntimeError('Неполный общий сбор; отправка при следующем запуске')
     text = report_text(current)
     write_text(DIRECTORY / 'latest.txt', text + '\n')
-    if len(text) > 4000:
-        text = ('Задача 3 — остатки мест\nЮлия и Дмитрий\n\n'
-                'Все изменения по датам — в полном отчёте:\n'
-                + URL.replace('/yulia/summary.csv', '/joint/latest.txt'))
     changes = bool(changed_departures(current))
     if changes:
-        (send_fn or send_message)(os.environ['TELEGRAM_BOT_TOKEN'], os.environ['TELEGRAM_CHAT_ID'], text)
+        progress_path = DIRECTORY / 'delivery_progress' / f'{observation}.json'
+        if progress_path.exists():
+            progress = json.loads(progress_path.read_text())
+        else:
+            progress = {'messages': report_messages(text), 'sent': 0}
+        messages = progress['messages']
+        for index in range(progress['sent'], len(messages)):
+            (send_fn or send_message)(os.environ['TELEGRAM_BOT_TOKEN'],
+                                     os.environ['TELEGRAM_CHAT_ID'], messages[index])
+            if len(messages) > 1:
+                progress['sent'] = index + 1
+                save_json(progress_path, progress)
     completed = datetime.now(TZ).isoformat()
     evidence = {'completed_at': completed, 'observation_id': observation,
                 'tours': [t['id'] for g in GROUPS for t in g['tours']],
