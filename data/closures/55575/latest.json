@@ -1,6 +1,6 @@
 {
   "experience_id": 55575,
-  "checked_at": "2026-12-26T12:06:08+05:00",
+  "checked_at": "2026-12-26T12:41:32+05:00",
   "timezone": "Asia/Aqtau",
   "date_from": "2026-12-26",
   "date_to": "2027-01-24",
@@ -9,157 +9,157 @@
       "key": "2026-12-27T05:30",
       "date": "2026-12-27",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2026-12-28T05:30",
       "date": "2026-12-28",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2026-12-29T05:30",
       "date": "2026-12-29",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2026-12-30T05:30",
       "date": "2026-12-30",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-02T05:30",
       "date": "2027-01-02",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-03T05:30",
       "date": "2027-01-03",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-04T05:30",
       "date": "2027-01-04",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-06T05:30",
       "date": "2027-01-06",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-07T05:30",
       "date": "2027-01-07",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-08T05:30",
       "date": "2027-01-08",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-09T05:30",
       "date": "2027-01-09",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-10T05:30",
       "date": "2027-01-10",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-11T05:30",
       "date": "2027-01-11",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-12T05:30",
       "date": "2027-01-12",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-13T05:30",
       "date": "2027-01-13",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-14T05:30",
       "date": "2027-01-14",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-15T05:30",
       "date": "2027-01-15",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-16T05:30",
       "date": "2027-01-16",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-17T05:30",
       "date": "2027-01-17",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-18T05:30",
       "date": "2027-01-18",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-19T05:30",
       "date": "2027-01-19",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-20T05:30",
       "date": "2027-01-20",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-21T05:30",
       "date": "2027-01-21",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-22T05:30",
       "date": "2027-01-22",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-23T05:30",
       "date": "2027-01-23",
       "time": "05:30",
-      "available": 6
+      "available": 12
     },
     {
       "key": "2027-01-24T05:30",
       "date": "2027-01-24",
       "time": "05:30",
-      "available": 6
+      "available": 12
     }
   ],
   "dates_without_slots": [

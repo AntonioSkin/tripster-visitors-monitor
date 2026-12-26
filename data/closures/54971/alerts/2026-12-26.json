@@ -10,5 +10,17 @@
     "detected_at": "2026-12-26T02:39:55+05:00",
     "event_id": "4b376e16ef73b0b9a3087c4fc886d53ebdeca79d612a534a07257f204c6425dd",
     "sent_at": "2026-12-26T02:39:55.776521+05:00"
+  },
+  {
+    "key": "2026-12-27T05:30",
+    "date": "2026-12-27",
+    "time": "05:30",
+    "available": 12,
+    "previous": 6,
+    "previous_observed_at": "2026-12-11T06:51:45+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-26T12:41:35+05:00",
+    "event_id": "0c12f8125c2f2799c58c179cac2f5c0c92a8d8e64c207cbc6b7f2dc5ab36b3cc",
+    "sent_at": "2026-12-26T12:41:36.236222+05:00"
   }
 ]
