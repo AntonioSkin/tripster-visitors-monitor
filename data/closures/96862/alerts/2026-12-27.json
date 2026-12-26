@@ -22,5 +22,17 @@
     "detected_at": "2026-12-27T02:21:01+05:00",
     "event_id": "144d15a29e73e6c12d715bd56a7a3f51f4ad2a6f4db854650fe9ba88e80e3b1a",
     "sent_at": "2026-12-27T02:21:02.372287+05:00"
+  },
+  {
+    "key": "2026-12-27T05:30",
+    "date": "2026-12-27",
+    "time": "05:30",
+    "available": null,
+    "previous": 1,
+    "previous_observed_at": "2026-12-27T02:21:01+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-27T02:56:17+05:00",
+    "event_id": "2bfc8f5b2fe5fa93eae95899d9f302fad3027fcb6d36b992fb0e3bdebb577fbd",
+    "sent_at": "2026-12-27T02:56:17.941121+05:00"
   }
 ]
