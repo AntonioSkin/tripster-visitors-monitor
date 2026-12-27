@@ -2,25 +2,19 @@
   "version": 2,
   "initialized": true,
   "slots": {
-    "2026-12-27T05:30": {
-      "available": 6,
-      "observed_at": "2026-12-26T21:46:30+05:00",
-      "closed": true,
-      "unavailable_since": "2026-12-26T23:26:49+05:00"
-    },
     "2026-12-28T05:30": {
       "available": 6,
-      "observed_at": "2026-12-27T05:21:04+05:00",
+      "observed_at": "2026-12-27T06:01:09+05:00",
       "closed": false
     },
     "2026-12-29T05:30": {
       "available": 6,
-      "observed_at": "2026-12-27T05:21:04+05:00",
+      "observed_at": "2026-12-27T06:01:09+05:00",
       "closed": false
     },
     "2026-12-30T05:30": {
       "available": 6,
-      "observed_at": "2026-12-27T05:21:04+05:00",
+      "observed_at": "2026-12-27T06:01:09+05:00",
       "closed": false
     },
     "2027-01-02T05:30": {
@@ -79,7 +73,7 @@
     }
   },
   "pending": [],
-  "last_observed": "2026-12-27T05:21:04+05:00",
-  "last_success": "2026-12-27T05:21:04+05:00",
+  "last_observed": "2026-12-27T06:01:09+05:00",
+  "last_success": "2026-12-27T06:01:09+05:00",
   "history_reconciled": true
 }
