@@ -1,7 +1,21 @@
 import unittest
-from monitor import parse_api_visitors, total, make_report
+from unittest.mock import Mock
+from monitor import discover_tours, parse_api_visitors, total, make_report
 
 class CounterTests(unittest.TestCase):
+    def test_profile_catalog_reads_cards_and_deduplicates(self):
+        page = Mock()
+        page.url = "https://experience.tripster.ru/guide/1436356/"
+        page.locator.return_value.evaluate_all.return_value = [
+            ["/experience/51192/", "Тур 1"],
+            ["/experience/108001/", "Тур 2"],
+            ["/experience/51192/", "Тур 1"],
+        ]
+        self.assertEqual(discover_tours(page, "Юлия", 1436356), [
+            {"id": 51192, "name": "Тур 1", "guide": "Юлия"},
+            {"id": 108001, "name": "Тур 2", "guide": "Юлия"},
+        ])
+
     def test_excursion_not_guide(self):
         self.assertEqual(parse_api_visitors({"id": 51192, "visitors_count": 2121,
             "guide": {"visitors_count": 3688}}, 51192), 2121)

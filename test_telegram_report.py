@@ -16,31 +16,43 @@ def snapshot(values):
 
 
 class TelegramTests(unittest.TestCase):
-    def test_totals_and_corrections(self):
-        text = tg.format_report(snapshot({1: 2121, 2: 10}), snapshot({1: 2120, 2: 12}))
+    def test_sections_and_per_tour_changes(self):
+        current = snapshot({1: 2121, 2: 10, 3: 0})
+        current["results"][1].update(guide="Юлия", name="Алматы & горы <тур>")
+        current["results"][2]["guide"] = "Дмитрий"
+        text, = tg.format_report(current, snapshot({1: 2120, 2: 12}))
         self.assertIn("Посетили: 2121 · изменение: +1", text)
         self.assertIn("Посетили: 10 · изменение: -2", text)
-        self.assertIn("ИТОГО: 2131", text)
-        self.assertIn("Изменение суммы: -1", text)
+        self.assertIn("Посетили: 0 · изменение: —", text)
+        self.assertIn("Алматы &amp; горы &lt;тур&gt; [2]", text)
+        headings = ["<b>ККЧ</b>", "<b>Остальные экскурсии</b>", "<b>Юлия</b>", "<b>Дмитрий</b>"]
+        positions = [text.index(heading) for heading in headings]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("ИТОГО", text)
+        self.assertNotIn("Изменение суммы", text)
 
-    def test_partial_never_fakes_total(self):
-        text = tg.format_report(snapshot({1: 2121, 2: None}), snapshot({1: 2120, 2: 12}))
+    def test_partial_snapshot_shows_error(self):
+        text, = tg.format_report(snapshot({1: 2121, 2: None}), snapshot({1: 2120, 2: 12}))
         self.assertIn("Ошибка сбора", text)
-        self.assertIn("ИТОГО: Нет полного замера", text)
 
-    def test_new_tour_invalidates_total_delta(self):
-        text = tg.format_report(snapshot({1: 2121, 2: 0}), snapshot({1: 2120}))
-        self.assertIn("Изменение суммы: —", text)
-
-    def test_missing_baseline(self):
-        self.assertIn("изменение: —", tg.format_report(snapshot({1: 2121}), None))
+    def test_long_report_splits_between_excursions(self):
+        current = snapshot({i: i for i in range(1, 81)})
+        for result in current["results"][10:]:
+            result.update(guide="Юлия", name="🏔" * 180)
+        messages = tg.format_report(current, None)
+        self.assertGreater(len(messages), 1)
+        for message in messages:
+            self.assertLessEqual(len(message.encode("utf-16-le")) // 2, 4096)
+        report = "\n\n".join(messages)
+        for i in range(1, 81):
+            self.assertEqual(report.count(f"[{i}]\nПосетили:"), 1)
 
     def test_transport_payload(self):
         with patch.object(tg, "urlopen", return_value=io.BytesIO(b'{"ok":true}')) as opened:
             tg.send_message("123:token", "456", "Отчёт")
         request = opened.call_args.args[0]
         self.assertEqual(json.loads(request.data), {
-            "chat_id": "456", "text": "Отчёт", "link_preview_options": {"is_disabled": True}})
+            "chat_id": "456", "text": "Отчёт", "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}})
 
     def test_token_not_in_failure(self):
         token = "123:secret"

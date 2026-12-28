@@ -4,11 +4,12 @@ import os
 import re
 import sys
 from datetime import date, datetime, timedelta
+from html import escape
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from monitor import ROOT, TZ, total, write_text
+from monitor import GUIDES, ROOT, TZ, total, write_text
 from delivery_policy import delivery_allowed
 
 REPORT_URL = "https://github.com/AntonioSkin/tripster-visitors-monitor/blob/main/reports/latest.md"
@@ -17,30 +18,43 @@ REPORT_URL = "https://github.com/AntonioSkin/tripster-visitors-monitor/blob/main
 def format_report(snapshot, previous):
     old = {r["id"]: r for r in previous["results"]} if previous else {}
     checked = datetime.fromisoformat(snapshot["checked_at"]).astimezone(TZ)
-    lines = ["Tripster — посетители", checked.strftime("%d.%m.%Y, %H:%M (Алматы)"), ""]
-    for r in snapshot["results"]:
-        before = old.get(r["id"], {})
+    parts = [
+        "Tripster — посетители\n" + checked.strftime("%d.%m.%Y, %H:%M (Алматы)"),
+        "<b>ККЧ</b>",
+    ]
+    groups = {None: [], **{guide: [] for guide in GUIDES}}
+    for result in snapshot["results"]:
+        before = old.get(result["id"], {})
         delta = "—"
-        if r["status"] == before.get("status") == "ok":
-            delta = f"{r['visitors'] - before['visitors']:+d}"
-        value = str(r["visitors"]) if r["status"] == "ok" else "Ошибка сбора"
-        name = " ".join(r["name"].split())[:180]
-        lines.extend([f"{name} [{r['id']}]", f"Посетили: {value} · изменение: {delta}", ""])
-    current_total = total(snapshot["results"])
-    previous_total = total(previous["results"]) if previous else None
-    delta = "—"
-    if (current_total is not None and previous_total is not None
-            and set(old) == {r["id"] for r in snapshot["results"]}):
-        delta = f"{current_total - previous_total:+d}"
-    value = str(current_total) if current_total is not None else "Нет полного замера"
-    lines.extend([f"ИТОГО: {value}", f"Изменение суммы: {delta}", "",
-                  "Изменение — к замеру за вчера. «—» — нет сравнимого замера.",
-                  "Сумма — посещения, не уникальные люди; прирост счётчика не равен числу туристов за сутки.",
-                  "", REPORT_URL])
-    text = "\n".join(lines)
-    if len(text.encode("utf-16-le")) // 2 > 4096:
-        raise ValueError("Отчёт превышает размер сообщения Telegram")
-    return text
+        if result["status"] == before.get("status") == "ok":
+            delta = f"{result['visitors'] - before['visitors']:+d}"
+        value = str(result["visitors"]) if result["status"] == "ok" else "Ошибка сбора"
+        name = escape(" ".join(result["name"].split())[:180], quote=False)
+        groups[result.get("guide")].append(
+            f"{name} [{result['id']}]\nПосетили: {value} · изменение: {delta}"
+        )
+    parts.extend(groups[None])
+    for index, guide in enumerate(GUIDES):
+        heading = f"<b>{guide}</b>"
+        if index == 0:
+            heading = "<b>Остальные экскурсии</b>\n" + heading
+        entries = groups[guide] or ["Других экскурсий в профиле нет."]
+        parts.append(heading + "\n\n" + entries[0])
+        parts.extend(entries[1:])
+    parts.append("Изменение — к замеру за вчера. «—» — нет сравнимого замера.\n" + REPORT_URL)
+
+    messages = []
+    message = ""
+    for part in parts:
+        candidate = f"{message}\n\n{part}" if message else part
+        # Count UTF-16 units and include the markup for a conservative limit.
+        if len(candidate.encode("utf-16-le")) // 2 > 4096:
+            messages.append(message)
+            message = part
+        else:
+            message = candidate
+    messages.append(message)
+    return messages
 
 
 def send_message(token, chat_id, text):
@@ -48,7 +62,7 @@ def send_message(token, chat_id, text):
         raise ValueError("Проверьте формат TELEGRAM_BOT_TOKEN")
     if not re.fullmatch(r"-?[0-9]+", chat_id):
         raise ValueError("TELEGRAM_CHAT_ID должен быть числовым ID чата")
-    data = json.dumps({"chat_id": chat_id, "text": text,
+    data = json.dumps({"chat_id": chat_id, "text": text, "parse_mode": "HTML",
                        "link_preview_options": {"is_disabled": True}}).encode("utf-8")
     request = Request(f"https://api.telegram.org/bot{token}/sendMessage",
                       data=data, headers={"Content-Type": "application/json"}, method="POST")
@@ -92,7 +106,8 @@ def main():
             raise ValueError("Нельзя отправить устаревший снимок")
         if total(snapshot["results"]) is None:
             raise RuntimeError("Неполный сбор: данные сохранены, отправку повторит следующий запуск")
-        send_message(token, chat_id, format_report(snapshot, previous))
+        for message in format_report(snapshot, previous):
+            send_message(token, chat_id, message)
         write_text(ROOT / f"data/telegram/{snapshot['date']}.json",
                    json.dumps({"sent_at": datetime.now(TZ).isoformat(timespec="seconds"),
                                "snapshot": sys.argv[1]}, ensure_ascii=False) + "\n")

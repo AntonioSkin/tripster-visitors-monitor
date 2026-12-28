@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta
@@ -11,6 +12,30 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 TZ = ZoneInfo("Asia/Almaty")
+GUIDES = {"Юлия": 1436356, "Дмитрий": 1477418}
+
+
+def discover_tours(page, guide_name, guide_id):
+    url = f"https://experience.tripster.ru/guide/{guide_id}/"
+    response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    if response is None or not response.ok or page.url.rstrip("/") != url.rstrip("/"):
+        raise ValueError(f"Не удалось открыть профиль Tripster: {guide_name}")
+    titles = page.locator(".author-experiences a.exp-link .title")
+    titles.first.wait_for(state="attached", timeout=10000)
+    cards = titles.evaluate_all("""elements => elements.map(title => {
+        const name = Array.from(title.childNodes)
+            .filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent).join(" ").trim();
+        return [title.closest("a").pathname, name || title.textContent.trim()];
+    })""")
+    tours = {}
+    for path, name in cards:
+        match = re.fullmatch(r"/experience/([1-9][0-9]*)/?", path)
+        if not match or not name:
+            raise ValueError(f"Не удалось прочитать карточку в профиле: {guide_name}")
+        tour_id = int(match[1])
+        tours[tour_id] = {"id": tour_id, "name": name, "guide": guide_name}
+    return list(tours.values())
 
 
 def parse_api_visitors(payload, experience_id):
@@ -136,8 +161,17 @@ def main():
             extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"},
         )
         page = context.new_page()
-        for tour in tours:
+        all_tours = list(tours)
+        seen = set(ids)
+        for guide_name, guide_id in GUIDES.items():
+            for tour in discover_tours(page, guide_name, guide_id):
+                if tour["id"] not in seen:
+                    seen.add(tour["id"])
+                    all_tours.append(tour)
+        for tour in all_tours:
             result = collect(page, tour)
+            if "guide" in tour:
+                result["guide"] = tour["guide"]
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), flush=True)
             time.sleep(2)
