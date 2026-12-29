@@ -1,0 +1,14 @@
+[
+  {
+    "key": "2026-12-30T05:30",
+    "date": "2026-12-30",
+    "time": "05:30",
+    "available": null,
+    "previous": 12,
+    "previous_observed_at": "2026-12-30T02:06:09+05:00",
+    "kind": "unpublished",
+    "detected_at": "2026-12-30T02:46:18+05:00",
+    "event_id": "f9ca39309aee740ec364d3f3663d0fcf83c1b07b457389f2654e099c80b0894f",
+    "sent_at": "2026-12-30T02:46:19.168438+05:00"
+  }
+]
