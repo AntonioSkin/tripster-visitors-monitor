@@ -15,8 +15,9 @@ PREFIXES = {
     '4': ('data/fx/',),
     '5': ('data/closures/',),
     '6': ('data/tickets/',),
+    '9': ('data/reviews/',),
 }
-FILES = {'1': {'data/daily.csv', 'reports/latest.md'}, '2': {'reports/seats.md'}, '3': set(), '4': set(), '5': set(), '6': set()}
+FILES = {'1': {'data/daily.csv', 'reports/latest.md'}, '2': {'reports/seats.md'}, '3': set(), '4': set(), '5': set(), '6': set(), '9': set()}
 
 
 class DataConflict(RuntimeError):

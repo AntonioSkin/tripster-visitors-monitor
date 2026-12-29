@@ -38,6 +38,7 @@ jobs:
           TASK_ID: ${{ inputs.task }}
         run: python -m workflow_support.persistence apply --task "$TASK_ID" --directory "$RUNNER_TEMP/monitor-results"
       - name: Confirm persisted completion to external Healthchecks
+        if: inputs.task != '9'
         env:
           TASK_ID: ${{ inputs.task }}
           HEALTHCHECKS_API_KEY: ${{ secrets.HEALTHCHECKS_API_KEY }}

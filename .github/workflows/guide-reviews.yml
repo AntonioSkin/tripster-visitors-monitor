@@ -1,0 +1,61 @@
+name: Tripster guide reviews
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'reviews/**'
+      - '.github/workflows/guide-reviews.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tripster-task-9
+  queue: max
+  cancel-in-progress: false
+jobs:
+  reviews:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.upload.outcome == 'success' && steps.package.outputs.changed == 'true' }}
+      artifact: ${{ steps.package.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test review parsing and deduplication
+        run: python -m unittest reviews.test_monitor -v
+      - name: Install browser
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Check guide reviews and notify
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m reviews.monitor
+      - name: Package changed task 9 data and delivery state
+        id: package
+        if: always()
+        run: python -m workflow_support.persistence export --task 9 --directory "$RUNNER_TEMP/monitor-bundle"
+      - name: Preserve results for the serialized writer
+        id: upload
+        if: ${{ always() && steps.package.outputs.changed == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: ${{ runner.temp }}/monitor-bundle/
+          if-no-files-found: error
+          retention-days: 14
+  save:
+    needs: reviews
+    if: ${{ always() && needs.reviews.outputs.changed == 'true' }}
+    uses: ./.github/workflows/save-monitor-results.yml
+    with:
+      task: '9'
+      artifact: ${{ needs.reviews.outputs.artifact }}
