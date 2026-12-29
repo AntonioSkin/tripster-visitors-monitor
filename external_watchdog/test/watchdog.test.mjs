@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TASKS, TOURS, VISITORS, PRICE_TOURS, MAX_DAILY_ATTEMPTS, GitHubClient, SafeError, evidenceSpec, assess,
+import {TASKS, TOURS, PRICE_TOURS, MAX_DAILY_ATTEMPTS, GitHubClient, SafeError, evidenceSpec, assess,
   restoreAction, cycle, localDate, priceLedgerSafe} from '../core.mjs';
 import worker, {WatchdogState} from '../worker.mjs';
 
 const NOW = new Date('2026-11-08T10:00:00Z'); // 15:00 in Shymkent.
+const VISITOR_CONFIG = [{id: 51192}, {id: 96862}];
 const minute = 60_000;
 const iso = n => new Date(n).toISOString();
 
@@ -21,8 +22,8 @@ function fixtures(now = NOW) {
   for (const task of TASKS) {
     const spec = evidenceSpec(task, now);
     let values;
-    if (task.id === '1') values = [{date:spec.key, results:VISITORS.map(id => ({id, status:'ok', visitors:10}))},
-      {sent_at:iso(+now - 10*minute), snapshot:'data/runs/20261108T123456789.json'}];
+    if (task.id === '1') values = [{date:spec.key, results:VISITOR_CONFIG.map(({id}) => ({id, status:'ok', visitors:10}))},
+      {sent_at:iso(+now - 10*minute), snapshot:'data/runs/20261108T123456789.json'}, VISITOR_CONFIG];
     if (task.id === '2') values = Array.from({length:4}, () => ({ok:true, checked_at:iso(+now - 10*minute)}));
     if (task.id === '3') values = [{observation_id:spec.key, tours:TOURS, sent_at:iso(spec.start + 10*minute)}];
     if (task.id === '4') values = [{rate:'5.4', checked_at:iso(spec.start + minute), completed_at:iso(spec.start + 2*minute)}];
@@ -60,6 +61,18 @@ class FakeClient {
 }
 const recover = (client, storage = new MemoryStorage(), extra = {}) =>
   cycle({client, storage, now:NOW, mode:'recover', allow:['1','2','3','4','5','6'], ...extra});
+
+test('visitors accept expanded archives and require every planned tour', () => {
+  const task = TASKS[0], spec = evidenceSpec(task, NOW);
+  const [snapshot, receipt, config] = spec.files.map(path => fixtures().get(`${task.repo}/${path}`));
+  snapshot.results.push({id: 100, status: 'ok', visitors: 0, guide: 'Юлия'});
+  const check = () => assess(task, spec, [snapshot, receipt, config], null, NOW).status;
+  assert.equal(check(), 'healthy');
+  snapshot.expected_ids = snapshot.results.map(row => row.id);
+  assert.equal(check(), 'healthy');
+  snapshot.results.pop();
+  assert.notEqual(check(), 'healthy');
+});
 
 test('queue v2 tries the open calendar window first, then skips a definite hold', async () => {
   const client = new FakeClient().stale('2').stale('3').stale('4');

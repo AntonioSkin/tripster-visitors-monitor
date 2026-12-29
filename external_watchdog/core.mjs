@@ -3,7 +3,6 @@ export const OWNER = 'AntonioSkin';
 export const REPOS = ['tripster-visitors-monitor', 'tripster-price-monitor'];
 export const MAX_DAILY_ATTEMPTS = 256;
 export const TOURS = [51192, 96862, 53900, 57434, 85543, 55575, 54971];
-export const VISITORS = [51192, 54971, 57434, 96862, 55575, 53900, 85543, 73464, 120781, 80259];
 export const PRICE_TOURS = [51192,57434,96862,51584,85543,83542,102873,62177,58617,53900,58568,
   70193,51600,53155,54971,55575,54209,52987,75208,117523,120781,117366,118832,109950,
   59591,30319,122651,127581,109984,107412,128352,107490,130393,
@@ -44,7 +43,7 @@ function latestSlot(now, hours) {
 export function evidenceSpec(task, now) {
   const day = localDate(now);
   if (task.id === '1') return {key: day, start: at(day, 8), delay: 45 * MINUTE, deadline:at(day, 13),
-    files: [`data/daily/${day}.json`, `data/telegram/${day}.json`]};
+    files: [`data/daily/${day}.json`, `data/telegram/${day}.json`, 'excursions.json']};
   if (task.id === '2') return {key: 'rolling', delay: 30 * MINUTE,
     files: ['', '/51691', '/83542', '/103689'].map(s => `data/seats${s}/status.json`)};
   if (task.id === '3' || task.id === '4') {
@@ -65,13 +64,27 @@ export function evidenceSpec(task, now) {
     files: ['data/watchdog/completed.json','data/watchdog/status.json']};
 }
 
+function completeVisitorSnapshot(snapshot, tours) {
+  const rows = snapshot?.results;
+  if (!Array.isArray(tours) || !tours.length || !Array.isArray(rows)) return false;
+  const required = new Set(tours.map(tour => tour.id));
+  const ids = rows.map(row => row?.id);
+  const observed = new Set(ids);
+  if (observed.size !== rows.length || ![...required].every(id => observed.has(id))) return false;
+  if (!rows.every(row => Number.isInteger(row?.id) && row.id > 0 &&
+      row.status === 'ok' && Number.isInteger(row.visitors) && row.visitors >= 0)) return false;
+  if (Object.hasOwn(snapshot, 'expected_ids')) {
+    return setMatches(snapshot.expected_ids, ids);
+  }
+  return rows.every(row => required.has(row.id) || ['Юлия', 'Дмитрий'].includes(row.guide));
+}
+
 export function assess(task, spec, docs, latest, now) {
   let ok = false, last = null, priceSafe = false;
   if (task.id === '1') {
-    const [snapshot, receipt] = docs;
+    const [snapshot, receipt, tours] = docs;
     last = stamp(receipt?.sent_at, now);
-    ok = snapshot?.date === spec.key && setMatches(snapshot.results?.map(r => r.id), VISITORS) &&
-      snapshot.results.every(r => r.status === 'ok' && Number.isInteger(r.visitors) && r.visitors >= 0) &&
+    ok = snapshot?.date === spec.key && completeVisitorSnapshot(snapshot, tours) &&
       last >= spec.start && last !== null && typeof receipt?.snapshot === 'string' &&
       /^data\/runs\/\d{8}T\d+\.json$/.test(receipt.snapshot);
   } else if (task.id === '2') {

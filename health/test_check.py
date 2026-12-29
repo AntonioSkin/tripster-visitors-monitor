@@ -64,6 +64,33 @@ class HealthTests(unittest.TestCase):
             late = assess(root, datetime(2026,10,27,22,tzinfo=TZ))
             self.assertIn('3:2026-10-27T20:00', late)
 
+    def test_visitors_accept_expanded_snapshot_but_reject_missing_planned_tour(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            day = '2026-12-29'
+            now = datetime(2026, 12, 29, 13, 21, tzinfo=TZ)
+            snapshot = root / f'data/daily/{day}.json'
+            receipt = root / f'data/telegram/{day}.json'
+            snapshot.parent.mkdir(parents=True)
+            receipt.parent.mkdir(parents=True)
+            (root / 'excursions.json').write_text(json.dumps([{'id': 1}]))
+            receipt.write_text(json.dumps({'sent_at': f'{day}T08:52:00+05:00'}))
+            rows = [
+                {'id': 1, 'status': 'ok', 'visitors': 10},
+                {'id': 2, 'status': 'ok', 'visitors': 0, 'guide': 'Юлия'},
+            ]
+            key = f'1:{day}'
+            snapshot.write_text(json.dumps({'results': rows}))
+            check = assess(root, now)[key]
+            self.assertTrue(check[1])
+            self.assertEqual(notifications({key: check}, {}, now), [])
+            snapshot.write_text(json.dumps({'results': rows, 'expected_ids': [1, 2]}))
+            self.assertTrue(assess(root, now)[key][1])
+            snapshot.write_text(json.dumps({'results': rows[:1], 'expected_ids': [1, 2]}))
+            check = assess(root, now)[key]
+            self.assertFalse(check[1])
+            self.assertIn('сбор данных', notifications({key: check}, {}, now)[0])
+
     def test_seat_freshness(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -5,7 +5,7 @@ import os
 from datetime import datetime, timedelta
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-from monitor import ROOT, TZ
+from monitor import ROOT, TZ, complete_visitor_snapshot
 from telegram_report import send_message
 from calendar_history.schedule import observation_hours
 from calendar_history.completion import completion_stamp
@@ -19,14 +19,14 @@ def read(root, path):
 def assess(root, now):
     now = now.astimezone(TZ)
     checks = {}
+    configured_tours = read(root, "excursions.json")
     # Include yesterday so a delayed watchdog does not silently miss a deadline.
     for offset in (1, 0):
         day = now.date() - timedelta(days=offset)
         ds = day.isoformat()
         if now >= datetime.combine(day, datetime.min.time(), TZ).replace(hour=13):
             data = read(root, f'data/daily/{ds}.json')
-            rows = data.get('results', [])
-            complete = len(rows) == 10 and all(r.get('status') == 'ok' for r in rows)
+            complete = complete_visitor_snapshot(data, configured_tours)
             delivered = bool(read(root, f'data/telegram/{ds}.json'))
             checks[f'1:{ds}'] = ('Задача 1 — посетители', complete and delivered,
                 f'{ds}, до 13:00', 'сбор данных' if not complete else 'доставка в Telegram')

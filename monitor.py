@@ -87,6 +87,29 @@ def total(results):
     return sum(r["visitors"] for r in results)
 
 
+def complete_visitor_snapshot(snapshot, configured_tours):
+    """Validate the planned coverage and accept archived snapshots without a plan."""
+    rows = snapshot.get("results")
+    if not isinstance(configured_tours, list) or not isinstance(rows, list):
+        return False
+    required = {tour["id"] for tour in configured_tours}
+    observed = {row.get("id") for row in rows}
+    if not required or not required <= observed or len(observed) != len(rows):
+        return False
+    if not all(type(row.get("id")) is int and row["id"] > 0
+               and row.get("status") == "ok"
+               and type(row.get("visitors")) is int and row["visitors"] >= 0
+               for row in rows):
+        return False
+    if "expected_ids" in snapshot:
+        planned = snapshot["expected_ids"]
+        return (isinstance(planned, list) and len(planned) == len(rows)
+                and all(type(tour_id) is int for tour_id in planned)
+                and set(planned) == observed)
+    # The first expanded reports had guide labels but no stored plan.
+    return all(row["id"] in required or row.get("guide") in GUIDES for row in rows)
+
+
 def write_text(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -179,6 +202,7 @@ def main():
     snapshot = {
         "date": now.date().isoformat(),
         "checked_at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "expected_ids": [tour["id"] for tour in all_tours],
         "results": results,
     }
     encoded = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"

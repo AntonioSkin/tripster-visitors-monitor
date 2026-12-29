@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from monitor import ROOT, TZ
+from monitor import ROOT, TZ, complete_visitor_snapshot
 from calendar_history.completion import completion_stamp
 
 API = 'https://healthchecks.io/api/v3/'
@@ -101,11 +101,7 @@ def completion(task, root, now):
     day, obs = start.date().isoformat(), start.strftime('%Y-%m-%dT%H:%M')
     if task == '1':
         snapshot, receipt = read(root, f'data/daily/{day}.json'), read(root, f'data/telegram/{day}.json')
-        expected = {r['id'] for r in read(root, 'excursions.json')}
-        rows = snapshot.get('results', [])
-        if not expected or len(rows) != len(expected) or {r.get('id') for r in rows} != expected:
-            return None
-        if not all(r.get('status') == 'ok' and type(r.get('visitors')) is int and r['visitors'] >= 0 for r in rows):
+        if not complete_visitor_snapshot(snapshot, read(root, 'excursions.json')):
             return None
         times = [stamp(snapshot.get('checked_at')), stamp(receipt.get('sent_at'))]
     elif task == '3':
