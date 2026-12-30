@@ -1,0 +1,26 @@
+[
+  {
+    "key": "2027-01-03T05:15",
+    "date": "2027-01-03",
+    "time": "05:15",
+    "available": 12,
+    "previous": 12,
+    "previous_observed_at": "2026-12-27T16:26:15+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-30T10:35:58+05:00",
+    "event_id": "4e25bd898853c52bd4cbd0b82d2c0b4582c1ab27ad93c7bd5bb219ae3402e3c5",
+    "sent_at": "2026-12-30T10:35:58.476888+05:00"
+  },
+  {
+    "key": "2027-01-03T05:30",
+    "date": "2027-01-03",
+    "time": "05:30",
+    "available": 12,
+    "previous": 12,
+    "previous_observed_at": "2026-12-27T16:26:15+05:00",
+    "kind": "reopened",
+    "detected_at": "2026-12-30T10:35:58+05:00",
+    "event_id": "6b2ff8d67507075eae0f149d4272974cc52d6411549a6a0c5ace9724d30a4e36",
+    "sent_at": "2026-12-30T10:35:58.476888+05:00"
+  }
+]
