@@ -1,6 +1,6 @@
 {
   "initialized": true,
-  "error_notified": false,
+  "error_notified": true,
   "notified": {
     "2027-01-08T05:30": 2,
     "2026-12-30T05:30": 3
