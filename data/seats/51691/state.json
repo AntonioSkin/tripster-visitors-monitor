@@ -3,6 +3,6 @@
     "2027-01-08T05:45": 2
   },
   "initialized": true,
-  "error_notified": false,
+  "error_notified": true,
   "last_success": "2027-01-01T12:36:06+05:00"
 }
