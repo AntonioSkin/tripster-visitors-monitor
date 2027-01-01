@@ -1,0 +1,14 @@
+[
+  {
+    "key": "2027-01-03T05:30",
+    "date": "2027-01-03",
+    "time": "05:30",
+    "available": null,
+    "previous": 12,
+    "previous_observed_at": "2027-01-01T12:41:25+05:00",
+    "kind": "unpublished",
+    "detected_at": "2027-01-01T13:19:10+05:00",
+    "event_id": "288d9d9637e872e27ab9dfe445e200886874c3d6aa499d9f557dd41ad769acb6",
+    "sent_at": "2027-01-01T13:19:11.365868+05:00"
+  }
+]

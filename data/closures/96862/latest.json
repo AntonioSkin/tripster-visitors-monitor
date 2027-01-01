@@ -1,6 +1,6 @@
 {
   "experience_id": 96862,
-  "checked_at": "2027-01-01T12:41:15+05:00",
+  "checked_at": "2027-01-01T13:18:58+05:00",
   "timezone": "Asia/Aqtau",
   "date_from": "2027-01-01",
   "date_to": "2027-01-30",
@@ -22,24 +22,6 @@
       "date": "2027-01-02",
       "time": "05:30",
       "available": 1
-    },
-    {
-      "key": "2027-01-03T05:00",
-      "date": "2027-01-03",
-      "time": "05:00",
-      "available": 5
-    },
-    {
-      "key": "2027-01-03T05:15",
-      "date": "2027-01-03",
-      "time": "05:15",
-      "available": 5
-    },
-    {
-      "key": "2027-01-03T05:30",
-      "date": "2027-01-03",
-      "time": "05:30",
-      "available": 2
     },
     {
       "key": "2027-01-04T05:00",
@@ -529,7 +511,8 @@
     }
   ],
   "dates_without_slots": [
-    "2027-01-01"
+    "2027-01-01",
+    "2027-01-03"
   ],
   "source": "https://experience.tripster.ru/api/web/v1/experiences/96862/schedule/"
 }
