@@ -1,0 +1,38 @@
+[
+  {
+    "key": "2027-01-02T05:00",
+    "date": "2027-01-02",
+    "time": "05:00",
+    "available": null,
+    "previous": 5,
+    "previous_observed_at": "2027-01-02T01:06:33+05:00",
+    "kind": "unpublished",
+    "detected_at": "2027-01-02T04:52:45+05:00",
+    "event_id": "e7c84ab302a801d72457058ae7fdec6cbe9c32cd4b22d3b7ac1511ad4df1ad99",
+    "sent_at": "2027-01-02T04:52:46.054297+05:00"
+  },
+  {
+    "key": "2027-01-02T05:15",
+    "date": "2027-01-02",
+    "time": "05:15",
+    "available": null,
+    "previous": 5,
+    "previous_observed_at": "2027-01-02T01:06:33+05:00",
+    "kind": "unpublished",
+    "detected_at": "2027-01-02T04:52:45+05:00",
+    "event_id": "c9f3fbbe45b09d654db22fe51e09020016e03b56cb24fe5b7383615cd287d87c",
+    "sent_at": "2027-01-02T04:52:46.054297+05:00"
+  },
+  {
+    "key": "2027-01-02T05:30",
+    "date": "2027-01-02",
+    "time": "05:30",
+    "available": null,
+    "previous": 1,
+    "previous_observed_at": "2027-01-02T01:06:33+05:00",
+    "kind": "unpublished",
+    "detected_at": "2027-01-02T04:52:45+05:00",
+    "event_id": "71f171867ee8018c0f551b4c2d7e3fe1088465dc10552a29855f18d7b5d16255",
+    "sent_at": "2027-01-02T04:52:46.054297+05:00"
+  }
+]
