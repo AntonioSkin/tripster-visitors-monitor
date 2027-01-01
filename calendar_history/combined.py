@@ -153,7 +153,7 @@ def interval_rows(snapshots):
     return build_rows(snapshots, intervals=True)
 
 
-def run(now=None, collect_fn=None, send_fn=None):
+def run(now=None, collect_fn=None, send_fn=None, *, collect_only=False, deliver_only=False):
     now = now or datetime.now(TZ)
     day = now.date().isoformat()
     observation = due_observation(now, DIRECTORY)
@@ -173,11 +173,15 @@ def run(now=None, collect_fn=None, send_fn=None):
             path = directory / 'measurements' / f'{observation}.json'
             try:
                 if not path.exists():
+                    if deliver_only:
+                        raise ValueError('Нет сохранённого снимка экскурсии')
                     snapshot = (collect_fn or collect)(tour, full_calendar=True)
                     if snapshot['date_from'] != day:
                         raise ValueError('Дата замера изменилась')
                     snapshot['observation_id'] = observation
                     save_json(path, snapshot)
+                if collect_only:
+                    continue
                 snapshots = [json.loads(p.read_text()) for p in sorted((directory / 'daily').glob('*.json'))]
                 snapshots += [json.loads(p.read_text()) for p in sorted((directory / 'measurements').glob('*.json'))]
                 rows = interval_rows(snapshots)
@@ -185,7 +189,8 @@ def run(now=None, collect_fn=None, send_fn=None):
                 write_csv(directory / 'history.csv', rows)
                 latest = {(r['departure'], r['time']): r for r in rows}
                 write_csv(directory / 'summary.csv', list(latest.values()))
-            except Exception:
+            except Exception as exc:
+                print(f"Задача 3: экскурсия {tour['id']}: {type(exc).__name__}", flush=True)
                 failed.append(tour['id'])
         if len(all_rows) != len(group['tours']):
             continue
@@ -194,6 +199,8 @@ def run(now=None, collect_fn=None, send_fn=None):
     if failed:
         save_json(DIRECTORY / 'status.json', {'ok': False, 'failed': failed, 'checked_at': now.isoformat()})
         raise RuntimeError('Неполный общий сбор; отправка при следующем запуске')
+    if collect_only:
+        return
     text = report_text(current)
     write_text(DIRECTORY / 'latest.txt', text + '\n')
     changes = bool(changed_departures(current))

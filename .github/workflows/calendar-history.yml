@@ -27,7 +27,7 @@ concurrency:
 jobs:
   history:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       changed: ${{ steps.upload.outcome == 'success' && steps.package.outputs.changed == 'true' }}
       artifact: ${{ steps.package.outputs.artifact }}
@@ -50,19 +50,40 @@ jobs:
           from datetime import datetime
           from calendar_history.combined import due_observation, TZ
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f"run={str(due_observation(datetime.now(TZ)) is not None).lower()}\n")
+              now = datetime.now(TZ)
+              f.write(f"run={str(due_observation(now) is not None).lower()}\n")
+              f.write(f"started_at={now.isoformat()}\n")
           PY
       - name: Install browser
         if: steps.gate.outputs.run == 'true'
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Snapshot full calendar and send summary
+      - name: Collect full calendars without sending notifications
+        id: collect
         if: steps.gate.outputs.run == 'true'
         env:
+          TASK3_STARTED_AT: ${{ steps.gate.outputs.started_at }}
+        run: |
+          result=0
+          timeout --kill-after=15s 12m python -m calendar_history.monitor --collect-only || result=$?
+          if [ "$result" = 124 ] || [ "$result" = 137 ]; then
+            python - <<'PY'
+          import os
+          from calendar_history.combined import DIRECTORY, save_json
+          save_json(DIRECTORY / 'status.json', {
+              'ok': False, 'checked_at': os.environ['TASK3_STARTED_AT'], 'reason': 'collection_timed_out',
+          })
+          PY
+          fi
+          exit "$result"
+      - name: Save full observation and send summary
+        if: steps.gate.outputs.run == 'true' && steps.collect.outcome == 'success'
+        env:
+          TASK3_STARTED_AT: ${{ steps.gate.outputs.started_at }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m calendar_history.monitor
+        run: python -m calendar_history.monitor --deliver-only
       - name: Package changed task 3 data and delivery state
         id: package
         if: always()

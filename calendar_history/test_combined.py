@@ -168,7 +168,7 @@ class ThreeHourlyTests(unittest.TestCase):
 
 
 class QuietCompletionTests(unittest.TestCase):
-    def run_case(self, *, baseline=True, changed=False, fail_send=False, fail_collect=False):
+    def run_case(self, *, baseline=True, changed=False, fail_send=False, fail_collect=False, split=False):
         with TemporaryDirectory() as tmp:
             root=Path(tmp); directory=root/'data/calendar_history/joint'
             now=datetime.fromisoformat('2026-11-11T17:45:00+05:00')
@@ -199,7 +199,17 @@ class QuietCompletionTests(unittest.TestCase):
                         sender.assert_not_called()
                         return
                     sender.reset_mock(side_effect=True)
-                combined.run(now,collector,sender)
+                if split:
+                    with self.assertRaises(RuntimeError):
+                        combined.run(now,collector,sender,deliver_only=True)
+                    collector.assert_not_called()
+                    sender.assert_not_called()
+                    combined.run(now,collector,sender,collect_only=True)
+                    self.assertFalse(receipt.exists())
+                    sender.assert_not_called()
+                    combined.run(now,collector,sender,deliver_only=True)
+                else:
+                    combined.run(now,collector,sender)
                 combined.run(now,collector,sender)
             self.assertEqual(collector.call_count,7)
             evidence=json.loads(receipt.read_text())
@@ -229,6 +239,9 @@ class QuietCompletionTests(unittest.TestCase):
 
     def test_changes_still_send_the_original_guide_report_once(self):
         self.run_case(changed=True)
+
+    def test_split_collection_sends_only_after_all_snapshots_are_saved(self):
+        self.run_case(changed=True,split=True)
 
     def test_delivery_failure_keeps_immutable_measurements_for_retry(self):
         self.run_case(changed=True,fail_send=True)

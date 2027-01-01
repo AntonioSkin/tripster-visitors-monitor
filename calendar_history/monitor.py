@@ -209,7 +209,12 @@ if __name__ == '__main__':
             run()
         else:
             from calendar_history.combined import run as run_combined
-            run_combined()
+            started_at = os.environ.get('TASK3_STARTED_AT')
+            run_combined(
+                now=datetime.fromisoformat(started_at) if started_at else None,
+                collect_only='--collect-only' in sys.argv,
+                deliver_only='--deliver-only' in sys.argv,
+            )
     except Exception:
         print('Задача 3 не завершена; см. status.json и журнал календаря.')
         sys.exit(1)
