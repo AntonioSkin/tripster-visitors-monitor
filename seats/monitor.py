@@ -93,13 +93,14 @@ def collect(experience=DEFAULT_EXPERIENCE, full_calendar=False):
             context = browser.new_context(locale="ru-RU", service_workers="block",
                 extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
             page = context.new_page()
-            for attempt in range(3):
+            attempts, timeout = (2, 25000) if full_calendar else (3, 45000)
+            for attempt in range(attempts):
                 try:
                     with page.expect_response(
                         lambda r: r.url.split("?")[0] == endpoint and r.request.method == "GET",
-                        timeout=45000,
+                        timeout=timeout,
                     ) as pending:
-                        page.goto(experience_url(experience), wait_until="domcontentloaded", timeout=45000)
+                        page.goto(experience_url(experience), wait_until="domcontentloaded", timeout=timeout)
                     response = pending.value
                     if response.status != 200:
                         raise ValueError(f"HTTP {response.status} при чтении календаря")
@@ -107,8 +108,8 @@ def collect(experience=DEFAULT_EXPERIENCE, full_calendar=False):
                 except Exception as exc:
                     # Calendar errors contain no Telegram credentials; log only known validation messages.
                     detail = str(exc) if type(exc) is ValueError else type(exc).__name__
-                    print(f"Calendar attempt {attempt + 1}/3 failed: {detail}", flush=True)
-                    if attempt == 2:
+                    print(f"Calendar {experience['id']} attempt {attempt + 1}/{attempts} failed: {detail}", flush=True)
+                    if attempt == attempts - 1:
                         raise
                     time.sleep(4)
         finally:

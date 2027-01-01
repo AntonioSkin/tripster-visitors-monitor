@@ -133,7 +133,7 @@ def collect_live():
 
 
 def due(now, completed):
-    return now.day == 1 and now.hour >= 12 and completed is None
+    return completed is None and ((now.day == 1 and now.hour >= 12) or (now.day == 2 and now.hour < 12))
 
 
 def run(mode=None):

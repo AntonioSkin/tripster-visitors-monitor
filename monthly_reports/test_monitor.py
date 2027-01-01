@@ -42,4 +42,5 @@ class MonthlyTests(unittest.TestCase):
         self.assertFalse(due(datetime(2027,1,1,11,59,tzinfo=TZ), None))
         self.assertTrue(due(datetime(2027,1,1,12,tzinfo=TZ), None))
         self.assertFalse(due(datetime(2027,1,1,12,tzinfo=TZ), {'ok': True}))
+        self.assertTrue(due(datetime(2027,1,2,11,59,tzinfo=TZ), None))
         self.assertFalse(due(datetime(2027,1,2,12,tzinfo=TZ), None))
