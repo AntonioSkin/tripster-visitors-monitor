@@ -1,8 +1,8 @@
 {
   "initialized": true,
-  "error_notified": true,
+  "error_notified": false,
   "notified": {
     "2027-01-02T05:45": 1
   },
-  "last_success": "2027-01-01T23:50:59+05:00"
+  "last_success": "2027-01-02T00:16:09+05:00"
 }
