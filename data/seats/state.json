@@ -1,6 +1,6 @@
 {
   "initialized": true,
-  "error_notified": true,
+  "error_notified": false,
   "notified": {},
-  "last_success": "2027-01-01T07:21:05+05:00"
+  "last_success": "2027-01-01T07:55:57+05:00"
 }
