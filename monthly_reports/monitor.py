@@ -25,9 +25,10 @@ def reports(current, previous):
     d = date.fromisoformat(current['date'])
     days = (d - date.fromisoformat(previous['date'])).days
     lines = [d.strftime('%d.%m.%Y'), '', 'ВСЕ ЛОКАЦИИ отдельно', '']
-    for t in CONFIG['tours']:
-        key = str(t['id']); n = current['tours'][key]; old = previous['tours'][key]
-        lines.append(f"{t['name']} — {n} ({n-old:+d})")
+    ranked_tours = sorted(CONFIG['tours'], key=lambda tour: current['tours'][str(tour['id'])], reverse=True)
+    for tour in ranked_tours:
+        key = str(tour['id']); n = current['tours'][key]; old = previous['tours'][key]
+        lines.append(f"{tour['name']} — {n} ({n-old:+d})")
     total = sum(current['tours'].values()); old = sum(previous['tours'].values())
     lines += ['', f'Всего — {total:,} ({total-old:+d}).'.replace(',', ' ')]
     lines += ['', 'Прирост относительно ' + date.fromisoformat(previous['date']).strftime('%d.%m.%Y') + '.']
@@ -36,13 +37,22 @@ def reports(current, previous):
     ours = ['Антон', 'Кристина', 'Яна', 'Фил']; rivals = ['Юля', 'Дима']
     def delta(names):
         return sum(a[n]-b[n] for n in names)
-    lines = [d.strftime('%d.%m') + f' (за {days} дня)', '', 'Антон и Крис и Яна и Фил',
-             ' + '.join(str(a[n]) for n in ours),
-             f"={sum(a[n] for n in ours):,} ({delta(ours):+d})".replace(',', ' '),
-             'Юля и Дима ' + ' + '.join(str(a[n]) for n in rivals),
-             f"={sum(a[n] for n in rivals)} ({delta(rivals):+d})"]
-    for g in CONFIG['guides'][6:]:
-        n = g['name']; lines.append(f'{n} {a[n]} ({a[n]-b[n]:+d})')
+    ours_total = sum(a[n] for n in ours)
+    rivals_total = sum(a[n] for n in rivals)
+    rows = [
+        (ours_total, ['Антон и Крис и Яна и Фил',
+                      ' + '.join(str(a[n]) for n in ours),
+                      f"={ours_total:,} ({delta(ours):+d})".replace(',', ' ')]),
+        (rivals_total, ['Юля и Дима ' + ' + '.join(str(a[n]) for n in rivals),
+                        f"={rivals_total} ({delta(rivals):+d})"]),
+    ]
+    for guide in CONFIG['guides']:
+        name = guide['name']
+        if name not in ours and name not in rivals:
+            rows.append((a[name], [f'{name} {a[name]} ({a[name]-b[name]:+d})']))
+    lines = [d.strftime('%d.%m') + f' (за {days} дня)', '']
+    for _, block in sorted(rows, key=lambda row: row[0], reverse=True):
+        lines.extend(block)
     denominator = sum(a[n]-b[n] for n in a)
     share = str(round(100*delta(ours)/denominator)) + '%' if denominator > 0 else 'не рассчитывается'
     lines += ['', f'Наша доля {share} за интервал']

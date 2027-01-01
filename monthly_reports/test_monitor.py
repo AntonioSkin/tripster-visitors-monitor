@@ -23,6 +23,19 @@ class MonthlyTests(unittest.TestCase):
         self.assertIn('Антон — 6104 (+10)', a)
         self.assertIn('Наша доля 100%', b)
 
+    def test_ranks_by_current_total_including_group_sums(self):
+        previous, current = snapshot('old'), snapshot('current')
+        current['tours']['58568'] = 427
+        previous['tours']['54971'] = 300
+        current['guides']['Куаныш'] = 423
+        current['guides']['Дима'] = 6000
+        current['guides']['Антон'] = previous['guides']['Антон'] + 2000
+        current['guides']['Юля'] = 11000
+        a, b = reports(current, previous)
+        self.assertLess(a.index('Юля инд — 427'), a.index('Дима Каинды — 421'))
+        self.assertLess(b.index('Куаныш 423'), b.index('Гульзат 358'))
+        self.assertLess(b.index('Юля и Дима 11000 + 6000'), b.index('Антон и Крис и Яна и Фил'))
+
     def test_zero_denominator(self):
         _, b = reports(snapshot('current'), snapshot('current'))
         self.assertIn('Наша доля не рассчитывается', b)
