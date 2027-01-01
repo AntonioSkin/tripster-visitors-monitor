@@ -16,7 +16,7 @@ export async function verify(env, fetcher = (url, init) => globalThis.fetch(url,
     const source = await (await read('')).text();
     const bindings = settings.result?.bindings;
     return settings.success === true && Array.isArray(bindings) &&
-      [['MODE','recover'],['RECOVERY_ALLOWLIST','1,2,3,4,5,6,7'],['RECONCILE_RECOVERY','true']].every(
+      [['MODE','recover'],['RECOVERY_ALLOWLIST',env.EXPECT_MONTHLY_RECOVERY === 'true' ? '1,2,3,4,5,6,7,8' : '1,2,3,4,5,6,7'],['RECONCILE_RECOVERY','true']].every(
         ([name,text]) => bindings.some(binding => binding.type === 'plain_text' && binding.name === name && binding.text === text)) &&
       (env.EXPECT_QUEUE_V2 !== 'true' || (bindings.some(binding =>
         binding.type === 'plain_text' && binding.name === 'RECOVERY_QUEUE_V2' && binding.text === 'true') &&

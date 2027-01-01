@@ -799,3 +799,24 @@ test('third price retry after persisted partial collection requires safe ledger 
     assert.equal(result.action.type,unsafe?'hold':'dispatch');
   }
 });
+
+test('monthly reserve dispatches missing reports and holds uncertain Telegram delivery', async () => {
+  const now = new Date('2027-02-01T08:00:00Z');
+  const task = {id:'8', repo:'tripster-visitors-monitor', workflow:'monthly-reports.yml'};
+  const spec = evidenceSpec(task, now);
+  for (const mode of ['missing', 'reserved', 'complete']) {
+    const client = new FakeClient(now);
+    const file = client.file.bind(client);
+    client.file = (repo, path, ...args) => path === '.github/workflows/monthly-reports.yml'
+      ? 'on:\n  workflow_dispatch:\nconcurrency:\n  group: tripster-task-8\n  queue: max\n  cancel-in-progress: false\n'
+      : file(repo, path, ...args);
+    if (mode === 'reserved') client.docs.set(`${task.repo}/${spec.files[1]}`,
+      {messages:[{status:'reserved'}]});
+    if (mode === 'complete') client.docs.set(`${task.repo}/${spec.files[0]}`,
+      {ok:true, month:spec.key, completed_at:now.toISOString(), delivery_complete:true, reports:2});
+    const result = await cycle({client, storage:new MemoryStorage(), now,
+      mode:'recover', allow:['8'], queueV2:true, reconcile:true});
+    assert.equal(client.mutations.length, mode === 'missing' ? 1 : 0);
+    if (mode === 'missing') assert.equal(result.action.task, '8');
+  }
+});

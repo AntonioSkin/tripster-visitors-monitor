@@ -14,6 +14,7 @@ export const TASKS = [
   ['7', 'monitor.yml', 'Цены'],
 ].map(([id, workflow, title]) => ({id, workflow, title,
   repo: id === '7' ? REPOS[1] : REPOS[0]}));
+const MONTHLY_TASK = {id:'8', workflow:'monthly-reports.yml', title:'Месячный отчёт', repo:REPOS[0]};
 const MINUTE = 60_000;
 const OFFSET = 5 * 60 * MINUTE;
 const activeStatuses = ['queued', 'in_progress', 'waiting', 'pending', 'requested'];
@@ -42,6 +43,13 @@ function latestSlot(now, hours) {
 
 export function evidenceSpec(task, now) {
   const day = localDate(now);
+  if (task.id === '8') {
+    const key = day.slice(0, 7);
+    const start = at(key + '-01', 12);
+    const end = at(key + '-02', 12);
+    return {key, start, end, deadline:end, delay:45 * MINUTE,
+      files:[`data/monthly/completed/${key}.json`, `data/monthly/deliveries/${key}.json`]};
+  }
   if (task.id === '1') return {key: day, start: at(day, 8), delay: 45 * MINUTE, deadline:at(day, 13),
     files: [`data/daily/${day}.json`, `data/telegram/${day}.json`, 'excursions.json']};
   if (task.id === '2') return {key: 'rolling', delay: 30 * MINUTE,
@@ -114,6 +122,11 @@ export function assess(task, spec, docs, latest, now) {
     last = stamp(docs[0]?.completed_at, now);
     ok = docs[0]?.ok === true && last !== null && last <= +now && +now - last < spec.delay &&
       Number.isInteger(docs[0]?.tickets_count) && docs[0].tickets_count >= 0;
+  } else if (task.id === '8') {
+    const receipt = docs[0];
+    last = stamp(receipt?.completed_at, now);
+    ok = receipt?.ok === true && receipt.month === spec.key && receipt.delivery_complete === true &&
+      receipt.reports === 2 && last !== null && last >= spec.start && last <= spec.end;
   } else {
     priceSafe = docs[1]?.recovery_safe === true && stamp(docs[1]?.checked_at, now) !== null;
     last = stamp(docs[0]?.completed_at, now);
@@ -125,14 +138,16 @@ export function assess(task, spec, docs, latest, now) {
   const tooEarly = spec.start !== undefined && +now < spec.start + spec.delay;
   const windowClosed = spec.end !== undefined && +now >= spec.end;
   const running = latest && latest.status !== 'completed';
+  const monthlyHold = task.id === '8' && docs[1] != null &&
+    (!Array.isArray(docs[1].messages) || docs[1].messages.some(message => message?.status !== 'sent'));
   let status = ok ? 'healthy' : tooEarly ? 'waiting' : running ? 'running' : 'stale';
   if (task.id === '7' && !priceSafe) status = docs[1] ? 'held' : 'unverified';
   return {id: task.id, title: task.title, status, key: spec.key,
     lastSuccess: last === null ? null : new Date(last).toISOString(),
     execution: latest ? {id: latest.id, status: latest.status, conclusion: latest.conclusion,
       updatedAt: latest.updated_at} : null,
-    eligible: !ok && !tooEarly && !running && !windowClosed && (task.id !== '7' || priceSafe),
-    reason: task.id === '7' && !priceSafe ? 'price_delivery_or_persistence_not_verified'
+    eligible: !monthlyHold && !ok && !tooEarly && !running && !windowClosed && (task.id !== '7' || priceSafe),
+    reason: monthlyHold && !ok ? 'monthly_delivery_uncertain' : task.id === '7' && !priceSafe ? 'price_delivery_or_persistence_not_verified'
       : windowClosed && !ok ? 'observation_window_closed' : status};
 }
 
@@ -225,7 +240,7 @@ export class GitHubClient {
           run.path !== `.github/workflows/${task.workflow}`) throw new SafeError('unexpected_workflow');
       return Number.isSafeInteger(run.run_attempt) && run.run_attempt > pending.runAttempt ? run.id : null;
     }
-    if (pending.type !== 'dispatch' || !/^wd-[1-7]-[a-z0-9]+-[0-9]+$/.test(pending.requestId ?? '') ||
+    if (pending.type !== 'dispatch' || !/^wd-[1-8]-[a-z0-9]+-[0-9]+$/.test(pending.requestId ?? '') ||
         !Number.isFinite(pending.sentAt)) return null;
     const since = encodeURIComponent(`>=${new Date(pending.sentAt - MINUTE).toISOString()}`);
     const data = await this.request(task.repo,
@@ -239,11 +254,11 @@ export class GitHubClient {
     return Number.isSafeInteger(match?.id) ? match.id : null;
   }
   async mutate(task, action) {
-    if (!TASKS.some(t => t.id === task.id && t.repo === task.repo && t.workflow === task.workflow)) {
+    if (![...TASKS, MONTHLY_TASK].some(t => t.id === task.id && t.repo === task.repo && t.workflow === task.workflow)) {
       throw new SafeError('mutation_task_not_allowed');
     }
     if (action.type === 'dispatch') {
-      if (action.requestId !== undefined && !/^wd-[1-7]-[a-z0-9]+-[0-9]+$/.test(action.requestId)) {
+      if (action.requestId !== undefined && !/^wd-[1-8]-[a-z0-9]+-[0-9]+$/.test(action.requestId)) {
         throw new SafeError('invalid_request_id');
       }
       return this.request(task.repo, `/actions/workflows/${task.workflow}/dispatches`, {
@@ -418,7 +433,10 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
   if (state.daily.day !== localDate(now)) state.daily = {day:localDate(now), count:0};
   const refs = {};
   const results = [];
-  for (const task of TASKS) {
+  const monthly = evidenceSpec(MONTHLY_TASK, now);
+  const tasks = allow.includes('8') && +now >= monthly.start + monthly.delay && +now < monthly.end
+    ? [...TASKS, MONTHLY_TASK] : TASKS;
+  for (const task of tasks) {
     try {
       refs[task.repo] ??= await client.head(task.repo);
       const result = await readTask(client, task, now, refs[task.repo]);
@@ -443,7 +461,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
     const pending = [...results.slice(cursor), ...results.slice(0,cursor)].find(r => allow.includes(r.id) && state.perTask[r.id]?.ambiguous &&
       state.perTask[r.id].pendingMutation && +now - state.perTask[r.id].lastAttempt >= 5 * MINUTE);
     if (pending) {
-      state.reconcileCursor = (results.indexOf(pending) + 1) % TASKS.length;
+      state.reconcileCursor = (results.indexOf(pending) + 1) % tasks.length;
       try {
         const incident = state.perTask[pending.id];
         const runId = await client.commandEvidence(pending.task, incident.pendingMutation);
@@ -480,7 +498,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
   const candidates = queueV2 ? queueOrder(ordered, state, client, now, allow, closureThirdRetry) :
     [chooseCandidate(ordered, state, client, now, allow)].filter(Boolean);
   for (const candidate of mode === 'recover' ? candidates : []) {
-    state.cursor = (results.indexOf(candidate) + 1) % TASKS.length;
+    state.cursor = (results.indexOf(candidate) + 1) % tasks.length;
     if (incomplete) {
       action = {type:'hold', task:candidate.id, reason:'incomplete_observation'};
       break;
@@ -509,7 +527,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
         if (!workflowSafe(workflow, task)) {
           action = {type:'hold', reason:'workflow_lock_not_verified'};
         } else {
-          const jobs = fresh.latest?.conclusion === 'success' ? [] : await client.jobs(task, fresh.latest);
+          const jobs = task.id === '8' || fresh.latest?.conclusion === 'success' ? [] : await client.jobs(task, fresh.latest);
           const artifacts = jobs.some(j => /^save(?: \/ save)?$/.test(j.name) && j.conclusion === 'failure')
             ? await client.artifacts(task, fresh.latest) : [];
           let safePriceLedger = false;
@@ -519,7 +537,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
           }
           action = reconcile && task.id === '7' && !safePriceLedger
             ? {type:'hold', reason:'price_delivery_or_persistence_not_verified'}
-            : restoreAction(fresh.latest, jobs, artifacts, task.id, {safePriceLedger,
+            : task.id === '8' ? {type:'dispatch'} : restoreAction(fresh.latest, jobs, artifacts, task.id, {safePriceLedger,
               splitTicketDelivery:queueV2 && /run: python -m tickets\.monitor --collect-to /m.test(workflow) &&
                 /run: python -m tickets\.monitor --deliver-from /m.test(workflow)});
           if (action.type === 'dispatch' && reconcile && supportsRequestId(workflow)) {
@@ -546,7 +564,7 @@ export async function cycle({client, storage, now = new Date(), mode = 'observe'
             state.daily.count++;
             if (reconcile) incident.pendingMutation = {type:action.type, sentAt:+now,
               ...(action.requestId ? {requestId:action.requestId} : {}),
-              runId:fresh.latest.id, runAttempt:fresh.latest.run_attempt ?? 1};
+              runId:fresh.latest?.id, runAttempt:fresh.latest?.run_attempt ?? 1};
             // Reserve BEFORE the external mutation. A crash/timeout cannot immediately replay it.
             await storage.put('state', structuredClone(state));
             reserved = true;
