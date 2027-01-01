@@ -3,7 +3,9 @@
   "digest": "cb1584e4bc14c7144be1b2a34a4d9ec45b3acc1035aaa16a8cda2730baad93ec",
   "messages": [
     {
-      "status": "reserved"
+      "status": "sent",
+      "message_id": 946,
+      "sent_at": "2027-01-01T14:32:34.832287+00:00"
     }
   ]
 }
